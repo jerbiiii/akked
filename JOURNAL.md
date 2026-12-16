@@ -32,15 +32,31 @@ Solution : bouton **🧪 Simuler** sur chaque commande du tableau de bord. Le ve
 Routes ajoutées : `POST /orders/:id/simulate/text` et `POST /orders/:id/simulate/voice`.
 Seule clé nécessaire pour la voix : `GROQ_API_KEY` (gratuite). Le texte marche sans aucune clé.
 
-## 6. Mise en ligne : où on en est
+## 6. Mise en ligne (16/12/2026)
 | Étape | État |
 |---|---|
-| Compte Supabase (via GitHub `jerbiiii`) | ✅ connecté. 3 anciens projets en pause |
-| Projet Supabase `akked` (Europe, Data API désactivée) | ⏳ formulaire rempli, **attend le mot de passe** (à saisir par toi) |
-| Adresse de connexion (Session pooler) | ⏳ après création du projet |
-| Service Render `akked-api` | ⏳ à faire (connexion Render par toi) |
-| Tableau de bord sur Vercel | ⏳ à faire (connexion Vercel par toi) |
-| Ping cron-job.org toutes les 10 min | ⏳ à faire |
+| Projet Supabase `akked` (Londres, eu-west-2, Data API désactivée) | ✅ |
+| Connexion via Session pooler (IPv4, compatible Render) | ✅ `aws-0-eu-west-2.pooler.supabase.com:5432` |
+| API Render `akked-api` (offre Free, Frankfurt) | ✅ <https://akked-api.onrender.com/health> |
+| Clé Groq dans Render | ✅ |
+| Test en ligne : commande créée + « eyh behi nconfirmi » → CONFIRMED (95 %) | ✅ |
+| Tableau de bord sur Vercel (`apps/web`, `NEXT_PUBLIC_API_URL`) | ✅ <https://akked-gamma.vercel.app> |
+| `WEB_ORIGIN` sur Render = `https://akked-gamma.vercel.app,http://localhost:3000` | ✅ CORS vérifié |
+| Test par l'interface : commande « Amira » créée, réponse « le, nbattelha » → Annulée (95 %), 15 DT économisés | ✅ |
+| Réponse à la voix (micro) | ⏳ à tester par l'équipe (le micro ne peut pas être utilisé par Claude) |
+| Ping cron-job.org toutes les 10 min vers `/health` | ⏳ à faire (compte cron-job.org de l'équipe) |
+| WhatsApp et Twilio réels | ⏳ plus tard : clés Meta/Twilio à saisir dans Render → Environment |
+
+## 7. Le MVP en ligne
+- **Tableau de bord :** <https://akked-gamma.vercel.app>
+- **API :** <https://akked-api.onrender.com> (s'endort après 15 min sans visite : la 1re requête prend ~1 min)
+- **Démo :** créer une commande (décocher « Envoyer le WhatsApp »), cliquer 🧪 Simuler, répondre comme le client.
+- Les 2 commandes de test (« Test Démo », « Amira ») sont dans la base : à garder ou supprimer depuis Supabase → Table Editor → `Order`.
+
+### Problèmes rencontrés et corrections
+- **L'API écoutait sur `API_PORT`** alors que Render impose `PORT` → corrigé dans `main.ts`.
+- **`P1013 invalid port number in database URL`** : le mot de passe de la base contenait des caractères spéciaux. Mot de passe Supabase réinitialisé avec lettres et chiffres uniquement.
+- Accès GitHub de Render : l'application Render est installée sur le compte `jerbiiii` (à limiter au seul dépôt `akked` dans GitHub → Settings → Applications si ce n'est pas déjà le cas).
 
 ### Ce que toi seul peux faire (Claude ne saisit jamais de mot de passe ni de clé)
 1. **Supabase** : dans le formulaire ouvert, « Generate a password » (lettres et chiffres seulement), le copier dans un endroit sûr, « Create new project ».
