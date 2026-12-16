@@ -44,12 +44,12 @@ Seule clé nécessaire pour la voix : `GROQ_API_KEY` (gratuite). Le texte marche
 | `WEB_ORIGIN` sur Render = `https://akked-gamma.vercel.app,http://localhost:3000` | ✅ CORS vérifié |
 | Test par l'interface : commande « Amira » créée, réponse « le, nbattelha » → Annulée (95 %), 15 DT économisés | ✅ |
 | Réponse à la voix (micro) | ⏳ à tester par l'équipe (le micro ne peut pas être utilisé par Claude) |
-| Ping cron-job.org toutes les 10 min vers `/health` | ⏳ à faire (compte cron-job.org de l'équipe) |
+| Ping cron-job.org toutes les 10 min vers `/health` | ✅ tâche « Akked API - garder eveille » (`*/10 * * * *`, fuseau Africa/Tunis) |
 | WhatsApp et Twilio réels | ⏳ plus tard : clés Meta/Twilio à saisir dans Render → Environment |
 
 ## 7. Le MVP en ligne
 - **Tableau de bord :** <https://akked-gamma.vercel.app>
-- **API :** <https://akked-api.onrender.com> (s'endort après 15 min sans visite : la 1re requête prend ~1 min)
+- **API :** <https://akked-api.onrender.com>, gardée éveillée par cron-job.org (ping toutes les 10 min ≈ 730 h/mois, sous les 750 h gratuites de Render)
 - **Démo :** créer une commande (décocher « Envoyer le WhatsApp »), cliquer 🧪 Simuler, répondre comme le client.
 - Les 2 commandes de test (« Test Démo », « Amira ») sont dans la base : à garder ou supprimer depuis Supabase → Table Editor → `Order`.
 
