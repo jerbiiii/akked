@@ -207,6 +207,28 @@ th {
   color: var(--muted);
 }
 
+.simulator {
+  background: #f9fafb;
+  border: 1px dashed var(--border);
+  border-radius: 8px;
+  padding: 12px;
+}
+
+.simulator .result {
+  margin-top: 8px;
+  padding: 8px 10px;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+button.recording {
+  background: var(--bad);
+  border-color: var(--bad);
+  color: #fff;
+}
+
 .alert {
   padding: 10px 12px;
   border-radius: 8px;

@@ -66,7 +66,26 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   return data as T;
 }
 
+export interface SimulationResult {
+  text: string;
+  intent: 'confirm' | 'cancel' | 'change_address' | 'unclear';
+  confidence: number;
+  status: OrderStatus;
+}
+
+async function uploadVoice(id: string, audio: Blob): Promise<SimulationResult> {
+  const form = new FormData();
+  form.append('file', audio, 'reponse.webm');
+  const res = await fetch(`${API_URL}/orders/${id}/simulate/voice`, { method: 'POST', body: form });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data?.message ?? `Erreur HTTP ${res.status}`);
+  return data as SimulationResult;
+}
+
 export const api = {
+  simulateText: (id: string, text: string) =>
+    request<SimulationResult>(`/orders/${id}/simulate/text`, { method: 'POST', body: JSON.stringify({ text }) }),
+  simulateVoice: uploadVoice,
   orders: () => request<Order[]>('/orders'),
   stats: () => request<Stats>('/orders/stats'),
   create: (order: NewOrder) =>

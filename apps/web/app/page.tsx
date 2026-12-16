@@ -1,7 +1,8 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { Fragment, useCallback, useEffect, useState } from 'react';
 import { api, Order, OrderStatus, Stats } from '@/lib/api';
+import { Simulator } from './Simulator';
 
 const STATUS_LABEL: Record<OrderStatus, string> = {
   PENDING: 'En attente',
@@ -24,6 +25,7 @@ export default function Dashboard() {
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
+  const [simFor, setSimFor] = useState<string | null>(null);
 
   const refresh = useCallback(async () => {
     try {
@@ -61,9 +63,13 @@ export default function Dashboard() {
     e.preventDefault();
     await run('create', async () => {
       const res = await api.create({ ...form, amount: Number(form.amount.replace(',', '.')) });
-      if (res.warning) throw new Error(`Commande créée, mais : ${res.warning}`);
       setForm(EMPTY_FORM);
-    }, form.sendNow ? 'Commande créée, message WhatsApp envoyé.' : 'Commande créée.');
+      setInfo(
+        res.warning
+          ? `Commande créée. WhatsApp non envoyé (${res.warning}) : utilisez 🧪 Simuler pour la démo.`
+          : form.sendNow ? 'Commande créée, message WhatsApp envoyé.' : 'Commande créée.',
+      );
+    });
   }
 
   async function importFile(file: File) {
@@ -166,7 +172,8 @@ export default function Dashboard() {
               </thead>
               <tbody>
                 {orders.map((o) => (
-                  <tr key={o.id}>
+                  <Fragment key={o.id}>
+                  <tr>
                     <td>
                       <strong>{o.customerName || '—'}</strong>
                       <div className="muted">+{o.phone}</div>
@@ -196,9 +203,20 @@ export default function Dashboard() {
                         <button disabled={busy === `call-${o.id}`} onClick={() => run(`call-${o.id}`, () => api.call(o.id), 'Appel lancé : le téléphone va sonner.')}>
                           📞 Appeler
                         </button>
+                        <button onClick={() => setSimFor(simFor === o.id ? null : o.id)}>
+                          🧪 {simFor === o.id ? 'Fermer' : 'Simuler'}
+                        </button>
                       </div>
                     </td>
                   </tr>
+                  {simFor === o.id && (
+                    <tr>
+                      <td colSpan={4}>
+                        <Simulator order={o} onDone={refresh} />
+                      </td>
+                    </tr>
+                  )}
+                  </Fragment>
                 ))}
               </tbody>
             </table>

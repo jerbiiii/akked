@@ -1,6 +1,9 @@
-import { Body, Controller, Get, Param, Post } from '@nestjs/common';
+import { BadRequestException, Body, Controller, Get, Param, Post, UploadedFile, UseInterceptors } from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
 import { ConfirmationService } from '../confirmation/confirmation.service';
-import { CreateOrderDto, ImportCsvDto, SetStatusDto } from './orders.dto';
+import { CreateOrderDto, ImportCsvDto, SetStatusDto, SimulateTextDto } from './orders.dto';
+
+const MAX_VOICE_BYTES = 5 * 1024 * 1024;
 import { OrdersService } from './orders.service';
 
 @Controller('orders')
@@ -42,6 +45,20 @@ export class OrdersController {
   async call(@Param('id') id: string) {
     await this.confirmation.callNow(id);
     return { ok: true };
+  }
+
+  /** Simulateur : réponse écrite du client (texte libre ou bouton). */
+  @Post(':id/simulate/text')
+  simulateText(@Param('id') id: string, @Body() dto: SimulateTextDto) {
+    return this.confirmation.simulateText(id, dto.text);
+  }
+
+  /** Simulateur : réponse vocale enregistrée avec le micro du navigateur. */
+  @Post(':id/simulate/voice')
+  @UseInterceptors(FileInterceptor('file', { limits: { fileSize: MAX_VOICE_BYTES } }))
+  simulateVoice(@Param('id') id: string, @UploadedFile() file?: { buffer: Buffer; mimetype: string }) {
+    if (!file?.buffer?.length) throw new BadRequestException('Aucun audio reçu');
+    return this.confirmation.simulateVoice(id, file.buffer, file.mimetype || 'audio/webm');
   }
 
   /** Changement manuel par le vendeur (ex. après validation de la nouvelle adresse). */

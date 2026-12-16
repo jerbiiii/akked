@@ -35,6 +35,13 @@ export class ImportCsvDto {
   csv!: string;
 }
 
+export class SimulateTextDto {
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(500)
+  text!: string;
+}
+
 export class SetStatusDto {
   @IsEnum(OrderStatus)
   status!: OrderStatus;

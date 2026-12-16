@@ -215,6 +215,39 @@ export class ConfirmationService implements OnApplicationBootstrap {
     await this.prisma.messageEvent.updateMany({ where: { waMessageId: status.id }, data: { status: status.status } });
   }
 
+  // ---------------------------------------------------------------- simulateur de démo
+
+  /**
+   * Simulateur gratuit : la réponse du client est saisie ou dictée dans le tableau de bord
+   * (sans WhatsApp ni Twilio). Même logique que les vraies réponses.
+   */
+  async simulateText(orderId: string, text: string) {
+    const order = await this.getOrder(orderId);
+    if (order.status === 'ADDRESS_CHANGE' && !order.newAddress) {
+      await this.prisma.order.update({ where: { id: orderId }, data: { newAddress: text } });
+      await this.logEvent(orderId, 'WHATSAPP', 'IN', `🧪 📍 ${text}`);
+      return { text, intent: 'change_address' as Intent, confidence: 1, status: 'ADDRESS_CHANGE' as OrderStatus };
+    }
+    const result = await this.voiceAi.classify(text);
+    await this.logEvent(orderId, 'WHATSAPP', 'IN', `🧪 ${text} → ${result.intent}`);
+    const status = (await this.applyIntent(orderId, result.intent)) ?? order.status;
+    return { ...result, status };
+  }
+
+  async simulateVoice(orderId: string, audio: Buffer, mimeType: string) {
+    const order = await this.getOrder(orderId);
+    if (order.status === 'ADDRESS_CHANGE' && !order.newAddress) {
+      const address = await this.voiceAi.transcribe(audio, 'simulation.webm', mimeType);
+      await this.prisma.order.update({ where: { id: orderId }, data: { newAddress: address } });
+      await this.logEvent(orderId, 'VOICE', 'IN', `🧪 📍 ${address}`);
+      return { text: address, intent: 'change_address' as Intent, confidence: 1, status: 'ADDRESS_CHANGE' as OrderStatus };
+    }
+    const result = await this.voiceAi.understand(audio, 'simulation.webm', mimeType);
+    await this.logEvent(orderId, 'VOICE', 'IN', `🧪 🎤 ${result.text} → ${result.intent}`);
+    const status = (await this.applyIntent(orderId, result.intent)) ?? order.status;
+    return { ...result, status };
+  }
+
   // ---------------------------------------------------------------- appel vocal
 
   /** Réponse vocale enregistrée pendant l'appel : transcription + intention. */
