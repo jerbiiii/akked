@@ -47,6 +47,25 @@ Seule clé nécessaire pour la voix : `GROQ_API_KEY` (gratuite). Le texte marche
 | Ping cron-job.org toutes les 10 min vers `/health` | ✅ tâche « Akked API - garder eveille » (`*/10 * * * *`, fuseau Africa/Tunis) |
 | WhatsApp et Twilio réels | ⏳ plus tard : clés Meta/Twilio à saisir dans Render → Environment |
 
+## 6 bis. WhatsApp Cloud API (en cours, 16/12/2026)
+| Étape | État |
+|---|---|
+| Compte développeur Meta | ✅ créé |
+| App Meta « Akked », cas d'usage WhatsApp | ⏳ formulaire rempli jusqu'à l'étape « Business » |
+| Portefeuille Business « Akked » | ⛔ Meta demande de **réessayer dans 1 heure** (limite pour les comptes récents) |
+| Numéro de test + 5 destinataires | ⏳ |
+| Modèles `akked_confirmation` et `akked_relance` (Utilité, 4 variables, 3 boutons) | ⏳ |
+| Webhook `https://akked-api.onrender.com/webhooks/whatsapp`, champ `messages` | ⏳ |
+| Clés dans Render : `WA_PHONE_NUMBER_ID`, `WA_ACCESS_TOKEN`, `WA_VERIFY_TOKEN`, `WA_APP_SECRET` | ⏳ (à saisir par l'équipe) |
+
+**Reprise :**
+1. <https://business.facebook.com> → créer le portefeuille « Akked » (nom, e-mail, puis lien de vérification reçu par e-mail).
+2. <https://developers.facebook.com/apps/creation/> → nom « Akked » → cas d'usage WhatsApp → choisir le portefeuille → créer l'app.
+3. Si Meta bloque encore : utiliser le compte Facebook (plus ancien) d'un autre membre de l'équipe.
+
+**À savoir pour les modèles :** Meta refuse un texte qui commence ou finit par une variable. Texte de relance prévu :
+`Ahla {{1}}, mazelna nestannew confirmation mte3 commande {{2}} ({{3}} DT) men {{4}}. Enzel aala bouton 👇`
+
 ## 7. Le MVP en ligne
 - **Tableau de bord :** <https://akked-gamma.vercel.app>
 - **API :** <https://akked-api.onrender.com>, gardée éveillée par cron-job.org (ping toutes les 10 min ≈ 730 h/mois, sous les 750 h gratuites de Render)
