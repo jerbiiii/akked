@@ -1,0 +1,78 @@
+export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000';
+
+export type OrderStatus =
+  | 'PENDING'
+  | 'WA_SENT'
+  | 'REMINDED'
+  | 'CALLING'
+  | 'CONFIRMED'
+  | 'CANCELLED'
+  | 'ADDRESS_CHANGE'
+  | 'NO_ANSWER';
+
+export interface OrderEvent {
+  id: string;
+  channel: 'WHATSAPP' | 'VOICE';
+  direction: 'OUT' | 'IN';
+  content: string;
+  status: string | null;
+  createdAt: string;
+}
+
+export interface Order {
+  id: string;
+  customerName: string;
+  phone: string;
+  address: string;
+  newAddress: string | null;
+  product: string;
+  amount: number;
+  status: OrderStatus;
+  createdAt: string;
+  events: OrderEvent[];
+}
+
+export interface Stats {
+  total: number;
+  confirmed: number;
+  cancelled: number;
+  addressChange: number;
+  noAnswer: number;
+  pending: number;
+  confirmationRate: number;
+  savedDt: number;
+}
+
+export interface NewOrder {
+  customerName: string;
+  phone: string;
+  address: string;
+  product: string;
+  amount: number;
+  sendNow: boolean;
+}
+
+async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const res = await fetch(`${API_URL}${path}`, {
+    ...init,
+    headers: { 'Content-Type': 'application/json', ...(init?.headers ?? {}) },
+    cache: 'no-store',
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    const message = Array.isArray(data?.message) ? data.message.join(', ') : data?.message;
+    throw new Error(message ?? `Erreur HTTP ${res.status}`);
+  }
+  return data as T;
+}
+
+export const api = {
+  orders: () => request<Order[]>('/orders'),
+  stats: () => request<Stats>('/orders/stats'),
+  create: (order: NewOrder) =>
+    request<{ id: string; warning?: string }>('/orders', { method: 'POST', body: JSON.stringify(order) }),
+  importCsv: (csv: string) =>
+    request<{ created: number; errors: string[] }>('/orders/import', { method: 'POST', body: JSON.stringify({ csv }) }),
+  start: (id: string) => request<{ ok: true }>(`/orders/${id}/start`, { method: 'POST' }),
+  call: (id: string) => request<{ ok: true }>(`/orders/${id}/call`, { method: 'POST' }),
+};

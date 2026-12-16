@@ -1,0 +1,23 @@
+# Optionnel : nécessite Docker Desktop.
+# Sans Docker, utilisez une base PostgreSQL gratuite (Neon ou Supabase) et lancez
+# le service vocal avec uvicorn (voir README.md).
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: akked
+      POSTGRES_PASSWORD: akked
+      POSTGRES_DB: akked
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  voice-ai:
+    build: ./apps/voice-ai
+    env_file: ./apps/voice-ai/.env
+    ports:
+      - "8000:8000"
+
+volumes:
+  pgdata:

@@ -1,0 +1,83 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum OrderStatus {
+  PENDING
+  WA_SENT
+  REMINDED
+  CALLING
+  CONFIRMED
+  CANCELLED
+  ADDRESS_CHANGE
+  NO_ANSWER
+}
+
+enum Channel {
+  WHATSAPP
+  VOICE
+}
+
+enum Direction {
+  OUT
+  IN
+}
+
+model Merchant {
+  id        String   @id @default(cuid())
+  name      String
+  email     String   @unique
+  shopName  String
+  createdAt DateTime @default(now())
+  orders    Order[]
+}
+
+model Order {
+  id           String         @id @default(cuid())
+  merchantId   String
+  merchant     Merchant       @relation(fields: [merchantId], references: [id])
+  customerName String
+  phone        String
+  address      String
+  product      String
+  amount       Decimal        @db.Decimal(10, 3)
+  status       OrderStatus    @default(PENDING)
+  newAddress   String?
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+  events       MessageEvent[]
+  calls        CallAttempt[]
+
+  @@index([phone])
+  @@index([merchantId, createdAt])
+}
+
+model MessageEvent {
+  id          String    @id @default(cuid())
+  orderId     String
+  order       Order     @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  channel     Channel
+  direction   Direction
+  content     String
+  waMessageId String?   @unique
+  status      String?
+  createdAt   DateTime  @default(now())
+}
+
+model CallAttempt {
+  id           String   @id @default(cuid())
+  orderId      String
+  order        Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  callSid      String?  @unique
+  callStatus   String?
+  durationSec  Int?
+  transcript   String?
+  intent       String?
+  recordingUrl String?
+  createdAt    DateTime @default(now())
+}

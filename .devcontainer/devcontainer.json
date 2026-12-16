@@ -1,0 +1,20 @@
+{
+  "name": "Akked",
+  "image": "mcr.microsoft.com/devcontainers/typescript-node:1-22-bookworm",
+  "features": {
+    "ghcr.io/devcontainers/features/python:1": { "version": "3.12" }
+  },
+  "hostRequirements": { "cpus": 2 },
+  "forwardPorts": [3000, 4000, 8000],
+  "portsAttributes": {
+    "3000": { "label": "Tableau de bord" },
+    "4000": { "label": "API (rendre publique pour les webhooks)" },
+    "8000": { "label": "Service vocal Python" }
+  },
+  "postCreateCommand": "npm install && pip install -r apps/voice-ai/requirements.txt",
+  "customizations": {
+    "vscode": {
+      "extensions": ["Prisma.prisma", "ms-python.python", "dbaeumer.vscode-eslint"]
+    }
+  }
+}
