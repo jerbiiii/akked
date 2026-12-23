@@ -65,8 +65,9 @@ export class VoiceAiClient {
     form.append('model', env.get('GROQ_STT_MODEL', 'whisper-large-v3'));
     form.append('response_format', 'json');
     form.append('temperature', '0');
-    const language = env.opt('GROQ_STT_LANGUAGE');
-    if (language) form.append('language', language);
+    // Sans langue imposée, Whisper prend « eyh behi » pour du portugais
+    const language = env.get('GROQ_STT_LANGUAGE', 'ar');
+    if (language !== 'auto') form.append('language', language);
 
     const res = await fetch(GROQ_STT_URL, {
       method: 'POST',

@@ -95,6 +95,11 @@ export function Simulator({ order, onDone }: { order: Order; onDone: () => void 
       </form>
 
       <div style={{ marginTop: 6 }}>
+        {!waitingAddress && (
+          <div className="muted" style={{ marginBottom: 6 }}>
+            À la voix, dites par exemple : <bdi lang="ar">« إيه، نأكّد »</bdi> · <bdi lang="ar">« لا، نبطّل »</bdi> · <bdi lang="ar">« نبدّل العنوان »</bdi>
+          </div>
+        )}
         {recording ? (
           <button className="recording" onClick={stopRecording}>⏹ Arrêter et analyser</button>
         ) : (

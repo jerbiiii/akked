@@ -23,8 +23,8 @@ async def transcribe(audio: bytes, filename: str, content_type: str) -> str:
         "response_format": "json",
         "temperature": "0",
     }
-    language = os.getenv("GROQ_STT_LANGUAGE")
-    if language:
+    language = os.getenv("GROQ_STT_LANGUAGE") or "ar"
+    if language != "auto":
         data["language"] = language
 
     async with httpx.AsyncClient(timeout=30) as client:

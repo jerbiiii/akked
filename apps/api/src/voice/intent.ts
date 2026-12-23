@@ -26,10 +26,15 @@ const WEAK_CANCEL_LATIN = new Set(['le', 'la', 'lee', 'laa']);
 const ADDRESS_LATIN = new Set(['adresse', 'adress', 'address', "l'adresse", 'nbaddel', 'baddel', 'blasa', 'blasti', '3onwen']);
 
 // Écriture arabe, déjà normalisée (sans hamza ni voyelles courtes)
-const CONFIRM_AR = new Set(['اي', 'ايه', 'باهي', 'نعم', 'اكيد', 'ناكد', 'مريقل', 'واخا', 'اوكي', 'مزيان']);
-const CANCEL_AR = new Set(['لا', 'لالا', 'نبطل', 'نبطلها', 'بطل', 'ابطل', 'مانحبش']);
-const CANCEL_AR_PHRASES = ['ما نحبش'];
-const ADDRESS_AR = new Set(['عنوان', 'العنوان', 'نبدل', 'بدل', 'البلاصة', 'بلاصة']);
+const CONFIRM_AR = new Set(['ايوه', 'ايوا', 'باهي', 'بهي', 'نعم', 'اكيد', 'ناكد', 'ناكدها', 'اكد', 'مريقل', 'واخا', 'اوكي', 'اوكيه', 'مزيان', 'موافق', 'تمام', 'وي']);
+/** إيه / إييه, puis كونفيرمي et ses variantes (« nconfirmi » écrit par Whisper). */
+const CONFIRM_AR_PATTERN = /^(اي+ه?|ن?كو?نفي?رمي?(ها)?)$/;
+const CANCEL_AR = new Set(['لا', 'لالا', 'نبطل', 'نبطلها', 'بطل', 'بطلها', 'ابطل', 'نلغي', 'نلغيها', 'الغي', 'الغيها', 'نون']);
+/** ما نحبش / مانحبهاش */
+const CANCEL_AR_PATTERN = /^(ما)?نحب(ها|و)?ش$/;
+const ADDRESS_AR = new Set(['عنوان', 'العنوان', 'عنواني', 'نبدل', 'نبدلها', 'بدل', 'البلاصة', 'بلاصة', 'لادريس', 'لادريسة', 'الادريسة']);
+/** « mouch behi » ne doit jamais confirmer : dans le doute, on redemande. */
+const NEGATION = new Set(['mouch', 'moch', 'mech', 'manich', 'موش', 'مش', 'مانيش']);
 
 const ARABIC_DIACRITICS = /[ً-ْٰـ]/g;
 
@@ -58,13 +63,14 @@ export function detectIntent(text: string): IntentResult {
   const shortAnswer = tokens.length <= 3;
 
   const wantsAddress = countIn(set, ADDRESS_LATIN, ADDRESS_AR) > 0 || joined.includes('adress');
-  const confirmHits = countIn(set, CONFIRM_LATIN, CONFIRM_AR);
-  let cancelHits = countIn(set, CANCEL_LATIN, CANCEL_AR);
-  cancelHits += CANCEL_AR_PHRASES.filter((p) => joined.includes(p)).length;
+  const matching = (pattern: RegExp) => [...set].filter((t) => pattern.test(t)).length;
+  const confirmHits = countIn(set, CONFIRM_LATIN, CONFIRM_AR) + matching(CONFIRM_AR_PATTERN);
+  let cancelHits = countIn(set, CANCEL_LATIN, CANCEL_AR) + matching(CANCEL_AR_PATTERN);
   if (shortAnswer) cancelHits += countIn(set, WEAK_CANCEL_LATIN);
 
   // Le changement d'adresse prime : « ey ama nbaddel l'adresse »
   if (wantsAddress) return { intent: 'change_address', confidence: 0.85 };
+  if (countIn(set, NEGATION) > 0) return { intent: 'unclear', confidence: 0.3 };
   if (confirmHits && !cancelHits) return { intent: 'confirm', confidence: shortAnswer ? 0.95 : 0.8 };
   if (cancelHits && !confirmHits) return { intent: 'cancel', confidence: shortAnswer ? 0.95 : 0.8 };
   return { intent: 'unclear', confidence: confirmHits || cancelHits ? 0.3 : 0 };

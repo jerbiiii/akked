@@ -87,6 +87,12 @@ Avant, toute personne ayant l'adresse pouvait lire et modifier les commandes.
 - Reste à faire : suppression automatique après 12 mois, consentement et déclaration INPDP avant de vrais clients.
 - Meta : le compte développeur demande toujours une confirmation (vérifié le 23/12 vers 21 h 35).
 
+## 6 quinquies. Reconnaissance vocale en arabe (23/12/2026)
+- **Problème** (test au micro) : Whisper devinait la langue et croyait entendre du portugais : « Amém », « Ei, bem », « E aí, bebê ? » → « Pas compris ».
+- **Correction** : langue `ar` par défaut (`GROQ_STT_LANGUAGE`, `auto` pour revenir à la détection), plus de mots arabes reconnus (إيه، نأكّد، كونفيرمي، نبطّل، ما نحبش…).
+- **Prudence** : « mouch behi » / « موش باهي » ne confirme plus une commande : on redemande.
+- **Phrases** : `audio/README.md` est en écriture arabe et demande de dire « نأكّد » ou « نبطّل », a priori plus faciles à reconnaître que « ey » ou « le ».
+
 ## 7. Le MVP en ligne
 - **Tableau de bord :** <https://akked-gamma.vercel.app>
 - **API :** <https://akked-api.onrender.com>. Ping cron-job.org toutes les 10 min (≈ 730 h/mois, sous les 750 h gratuites). Si le ping s'arrête, elle s'endort et la 1re requête prend ~1 min : ouvrir le tableau de bord 2 min avant une démo

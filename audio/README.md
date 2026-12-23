@@ -1,17 +1,18 @@
 # Phrases audio en derja (à enregistrer par l'équipe)
 
 Enregistrez chaque phrase avec un téléphone, dans une pièce calme, voix souriante et posée.
+Lisez le texte arabe avec votre accent naturel. L'annonce fait répéter des mots longs (« نأكّد », « نبطّل »), normalement mieux reconnus qu'un simple « ey » ou « le ».
 Nettoyez avec Audacity (gratuit) : couper les silences, normaliser le volume, exporter en **MP3 mono**.
 
-| Fichier | Quand | Texte proposé (à adapter) |
+| Fichier | Quand | Texte à lire (derja en écriture arabe, à adapter) |
 |---|---|---|
-| `annonce.mp3` | Début de l'appel | « Ahla w sahla, maak Akked men taraf el boutique. Andek commande jdida. Tconfirmiha ? Kol "ey" walla enzel 1. Bech tbattelha kol "le" walla enzel 2. Bech tbaddel l'adresse enzel 3. L'appel hedha automatique w mesajjel. » |
-| `merci_confirme.mp3` | Après confirmation | « Yaishek ! Commande mte3ek tconfirmet, bech touslek fi a9rab wa9t. Bislema. » |
-| `annule.mp3` | Après annulation | « Behi, commande tbattlet. Yaishek, bislema. » |
-| `adresse.mp3` | Changement d'adresse | « Behi. Kolli l'adresse ejdida baed el bip. » |
-| `merci_adresse.mp3` | Adresse reçue | « Yaishek, l'adresse woslet. El boutique bech tetsal bik ken lazem. Bislema. » |
-| `pas_compris.mp3` | Réponse incomprise | « Smahli, ma fhemtekch. Naawed. » |
-| `au_revoir.mp3` | Fin sans réponse | « Mouch mochkla, bech naawdou netsalou bik. Bislema. » |
+| `annonce.mp3` | Début de l'appel | « أهلا وسهلا، معاك «أكّد» من طرف البوتيك. عندك كوموند جديدة. باش تأكّدها، قول «نأكّد» ولاّ انزل على واحد. باش تبطّلها، قول «نبطّل» ولاّ انزل على اثنين. باش تبدّل العنوان، قول «نبدّل العنوان» ولاّ انزل على ثلاثة. المكالمة هاذي أوتوماتيكية ومسجّلة. » |
+| `merci_confirme.mp3` | Après confirmation | « يعيشك! الكوموند متاعك تأكّدت، وباش توصلك في أقرب وقت. بالسلامة. » |
+| `annule.mp3` | Après annulation | « باهي، الكوموند تبطّلت. يعيشك، بالسلامة. » |
+| `adresse.mp3` | Changement d'adresse | « باهي. قلّي العنوان الجديد بعد الصفّارة. » |
+| `merci_adresse.mp3` | Adresse reçue | « يعيشك، العنوان الجديد وصل. البوتيك باش تتّصل بيك كان لازم. بالسلامة. » |
+| `pas_compris.mp3` | Réponse incomprise | « سامحني، ما فهمتكش. نعاود. » |
+| `au_revoir.mp3` | Fin sans réponse | « موش مشكلة، باش نعاودو نتّصلو بيك. بالسلامة. » |
 
 ## Optionnel : relance WhatsApp « vocale »
 
