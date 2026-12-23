@@ -43,6 +43,8 @@ export class TwilioService {
 
   /** Télécharge l'enregistrement de la réponse du client (format WAV). */
   async downloadRecording(recordingUrl: string): Promise<Buffer> {
+    // Nos identifiants Twilio ne doivent partir que vers Twilio
+    if (!recordingUrl.startsWith('https://api.twilio.com/')) throw new Error('Adresse d’enregistrement refusée');
     const res = await fetch(`${recordingUrl}.wav`, { headers: this.basicAuth });
     if (!res.ok) throw new Error(`Enregistrement Twilio indisponible : HTTP ${res.status}`);
     return Buffer.from(await res.arrayBuffer());

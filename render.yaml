@@ -17,6 +17,8 @@ services:
         sync: false
       - key: WEB_ORIGIN
         sync: false
+      - key: DASHBOARD_PASSWORD
+        sync: false
       - key: DEMO_MODE
         value: "true"
       - key: COST_PER_RETURN_DT

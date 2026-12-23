@@ -76,7 +76,7 @@ cloudflared tunnel --url http://localhost:4000
 | Modèle | Corps proposé | Boutons (dans cet ordre) |
 |---|---|---|
 | `akked_confirmation` | `Ahla {{1}} 👋 Commande mte3ek men {{4}} : {{2}}, {{3}} DT. Tconfirmiha ?` | ✅ Nconfirmi · ❌ Nbattel · 📍 Nbaddel l'adresse |
-| `akked_relance` | `{{1}}, mazelna nestannew confirmation mte3 commande {{2}} ({{3}} DT) men {{4}}. Enzel aala bouton 👇` | mêmes boutons |
+| `akked_relance` | `Ahla {{1}}, mazelna nestannew confirmation mte3 commande {{2}} ({{3}} DT) men {{4}}. Enzel aala bouton 👇` | mêmes boutons |
 
 L'ordre des boutons compte : 0 = Confirmer, 1 = Annuler, 2 = Changer l'adresse.
 
@@ -99,6 +99,6 @@ Coût réel vers un mobile tunisien : environ 1,27 $/min → réservé aux démo
 
 ## À faire après le MVP
 - Authentification et plusieurs boutiques
-- Vérifier la signature des webhooks Twilio
+- Un compte par vendeur (aujourd'hui : un seul mot de passe partagé, `DASHBOARD_PASSWORD`)
 - Intégrations Shopify, WooCommerce, Converty, transporteurs
 - Chiffrement des numéros en base, suppression automatique après 12 mois (loi 2004-63)

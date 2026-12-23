@@ -2,6 +2,7 @@ import { Body, Controller, ForbiddenException, Get, HttpCode, Logger, Post, Quer
 import type { RawBodyRequest } from '@nestjs/common';
 import { createHmac, timingSafeEqual } from 'crypto';
 import type { Request, Response } from 'express';
+import { Public } from '../auth/auth.guard';
 import { env } from '../config';
 import { ConfirmationService } from './confirmation.service';
 
@@ -9,6 +10,7 @@ import { ConfirmationService } from './confirmation.service';
  * Webhook WhatsApp Cloud API.
  * À déclarer dans l'app Meta : URL = {PUBLIC_URL}/webhooks/whatsapp, champ « messages ».
  */
+@Public()
 @Controller('webhooks/whatsapp')
 export class WhatsappWebhookController {
   private readonly logger = new Logger(WhatsappWebhookController.name);
@@ -23,7 +25,7 @@ export class WhatsappWebhookController {
     @Query('hub.challenge') challenge: string,
     @Res() res: Response,
   ) {
-    if (mode === 'subscribe' && token === env.get('WA_VERIFY_TOKEN')) return res.status(200).send(challenge);
+    if (mode === 'subscribe' && token && token === env.opt('WA_VERIFY_TOKEN')) return res.status(200).send(challenge);
     return res.sendStatus(403);
   }
 
@@ -46,10 +48,10 @@ export class WhatsappWebhookController {
     return 'ok';
   }
 
-  /** Meta signe chaque requête avec le secret de l'app (si WA_APP_SECRET est renseigné). */
+  /** Meta signe chaque requête avec le secret de l'app : sans WA_APP_SECRET, tout est refusé. */
   private checkSignature(req: RawBodyRequest<Request>) {
     const secret = env.opt('WA_APP_SECRET');
-    if (!secret) return;
+    if (!secret) throw new ForbiddenException('WA_APP_SECRET non configuré');
     const header = req.headers['x-hub-signature-256'];
     if (typeof header !== 'string' || !req.rawBody) throw new ForbiddenException('Signature manquante');
     const expected = `sha256=${createHmac('sha256', secret).update(req.rawBody).digest('hex')}`;

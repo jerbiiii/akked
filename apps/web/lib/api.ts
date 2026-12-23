@@ -52,12 +52,41 @@ export interface NewOrder {
   sendNow: boolean;
 }
 
+const TOKEN_KEY = 'akked-session';
+let onSessionEnd: () => void = () => {};
+
+export const session = {
+  active: () => Boolean(localStorage.getItem(TOKEN_KEY)),
+  end: () => localStorage.removeItem(TOKEN_KEY),
+  /** Appelé quand l'API refuse le jeton (expiré ou mot de passe changé). */
+  onEnd: (callback: () => void) => {
+    onSessionEnd = callback;
+  },
+};
+
+const authHeader = (): Record<string, string> => {
+  const token = localStorage.getItem(TOKEN_KEY);
+  return token ? { Authorization: `Bearer ${token}` } : {};
+};
+
+function checkSession(res: Response) {
+  if (res.status !== 401) return;
+  session.end();
+  onSessionEnd();
+}
+
+async function login(password: string): Promise<void> {
+  const { token } = await request<{ token: string }>('/auth/login', { method: 'POST', body: JSON.stringify({ password }) });
+  localStorage.setItem(TOKEN_KEY, token);
+}
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`${API_URL}${path}`, {
     ...init,
-    headers: { 'Content-Type': 'application/json', ...(init?.headers ?? {}) },
+    headers: { 'Content-Type': 'application/json', ...authHeader(), ...(init?.headers ?? {}) },
     cache: 'no-store',
   });
+  if (path !== '/auth/login') checkSession(res);
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
     const message = Array.isArray(data?.message) ? data.message.join(', ') : data?.message;
@@ -76,13 +105,15 @@ export interface SimulationResult {
 async function uploadVoice(id: string, audio: Blob): Promise<SimulationResult> {
   const form = new FormData();
   form.append('file', audio, 'reponse.webm');
-  const res = await fetch(`${API_URL}/orders/${id}/simulate/voice`, { method: 'POST', body: form });
+  const res = await fetch(`${API_URL}/orders/${id}/simulate/voice`, { method: 'POST', headers: authHeader(), body: form });
+  checkSession(res);
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(data?.message ?? `Erreur HTTP ${res.status}`);
   return data as SimulationResult;
 }
 
 export const api = {
+  login,
   simulateText: (id: string, text: string) =>
     request<SimulationResult>(`/orders/${id}/simulate/text`, { method: 'POST', body: JSON.stringify({ text }) }),
   simulateVoice: uploadVoice,

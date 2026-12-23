@@ -245,3 +245,8 @@ button.recording {
   background: #e7effd;
   color: var(--accent);
 }
+
+main.login {
+  max-width: 400px;
+  padding-top: 12vh;
+}

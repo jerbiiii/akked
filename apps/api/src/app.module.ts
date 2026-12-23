@@ -1,4 +1,8 @@
 import { Module } from '@nestjs/common';
+import { APP_GUARD } from '@nestjs/core';
+import { AuthController } from './auth/auth.controller';
+import { AuthGuard } from './auth/auth.guard';
+import { AuthService } from './auth/auth.service';
 import { ConfirmationService } from './confirmation/confirmation.service';
 import { VoiceWebhookController } from './confirmation/voice-webhook.controller';
 import { WhatsappWebhookController } from './confirmation/whatsapp-webhook.controller';
@@ -16,8 +20,10 @@ import { QueueService } from './queue.service';
  * À découper en modules (orders, confirmation, integrations) quand le code grandira.
  */
 @Module({
-  controllers: [HealthController, OrdersController, WhatsappWebhookController, VoiceWebhookController],
+  controllers: [HealthController, AuthController, OrdersController, WhatsappWebhookController, VoiceWebhookController],
   providers: [
+    { provide: APP_GUARD, useClass: AuthGuard },
+    AuthService,
     PrismaService,
     QueueService,
     WhatsappService,

@@ -1,4 +1,6 @@
-import { Body, Controller, Header, HttpCode, Logger, Param, Post, Query } from '@nestjs/common';
+import { Body, Controller, Header, HttpCode, Logger, Param, Post, Query, UseGuards } from '@nestjs/common';
+import { Public } from '../auth/auth.guard';
+import { TwilioSignatureGuard } from '../auth/twilio-signature.guard';
 import { env } from '../config';
 import { TwilioService } from '../integrations/twilio.service';
 import { ConfirmationService } from './confirmation.service';
@@ -19,8 +21,10 @@ const MAX_ATTEMPTS = 2;
 /**
  * Script de l'appel vocal, piloté par Twilio (TwiML).
  * Dialogue guidé : annonce → touche (1/2/3) OU réponse vocale de 4 s → intention.
- * TODO avant la production : vérifier la signature X-Twilio-Signature.
+ * Chaque requête doit porter une signature Twilio valide.
  */
+@Public()
+@UseGuards(TwilioSignatureGuard)
 @Controller('voice')
 export class VoiceWebhookController {
   private readonly logger = new Logger(VoiceWebhookController.name);

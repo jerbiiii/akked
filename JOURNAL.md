@@ -70,6 +70,16 @@ Seule clé nécessaire pour la voix : `GROQ_API_KEY` (gratuite). Le texte marche
 **À savoir pour les modèles :** Meta refuse un texte qui commence ou finit par une variable. Texte de relance prévu :
 `Ahla {{1}}, mazelna nestannew confirmation mte3 commande {{2}} ({{3}} DT) men {{4}}. Enzel aala bouton 👇`
 
+## 6 ter. Connexion par mot de passe (23/12/2026)
+Avant, toute personne ayant l'adresse pouvait lire et modifier les commandes.
+- **API fermée par défaut** : seuls `/health`, `/auth/login`, les fichiers `/audio` et les webhooks signés sont accessibles sans connexion.
+- **Un mot de passe partagé** : variable `DASHBOARD_PASSWORD` dans Render (12 caractères minimum), saisie par l'équipe. Session de 7 jours ; changer le mot de passe déconnecte tout le monde.
+- **10 essais ratés** en 15 minutes bloquent le visiteur.
+- **Webhooks** : signature Meta (`WA_APP_SECRET`) et signature Twilio désormais obligatoires.
+- **Build corrigé** : le cache TypeScript produisait un `dist` incomplet en local.
+- **Tests** : `npm test -w apps/api` (9 tests, sans base de données). Interface vérifiée en local dans le navigateur.
+- **Limite** : un seul compte pour tous. Il faudra un compte par vendeur avant d'en accueillir plusieurs.
+
 ## 7. Le MVP en ligne
 - **Tableau de bord :** <https://akked-gamma.vercel.app>
 - **API :** <https://akked-api.onrender.com>. Ping cron-job.org toutes les 10 min (≈ 730 h/mois, sous les 750 h gratuites). Si le ping s'arrête, elle s'endort et la 1re requête prend ~1 min : ouvrir le tableau de bord 2 min avant une démo

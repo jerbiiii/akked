@@ -56,7 +56,7 @@ Créez un dépôt **privé** (gratuit) et poussez-y le dossier `akked`. Invitez 
 ## Étape 4 — API sur Render
 
 1. <https://render.com> → **New → Blueprint** → choisissez le dépôt : `render.yaml` est détecté.
-2. Renseignez les variables marquées « sync: false » : `DATABASE_URL`, `PUBLIC_URL` (l'URL Render, ex. `https://akked-api.onrender.com`), `WEB_ORIGIN` (l'URL Vercel), clés WhatsApp, `GROQ_API_KEY`, Twilio si utilisé.
+2. Renseignez les variables marquées « sync: false » : `DATABASE_URL`, `PUBLIC_URL` (l'URL Render, ex. `https://akked-api.onrender.com`), `WEB_ORIGIN` (l'URL Vercel), `DASHBOARD_PASSWORD` (mot de passe du tableau de bord, 12 caractères minimum), clés WhatsApp, `GROQ_API_KEY`, Twilio si utilisé.
 3. Vérifiez <https://akked-api.onrender.com/health> → `{"status":"ok"}`.
 4. Dans Meta, remplacez l'URL du webhook par `https://akked-api.onrender.com/webhooks/whatsapp`.
 
@@ -77,5 +77,6 @@ Créez un dépôt **privé** (gratuit) et poussez-y le dossier `akked`. Invitez 
 ## Sécurité minimale
 
 - Ne commitez **jamais** les fichiers `.env` (déjà dans `.gitignore`) : mettez les secrets dans Codespaces (**Settings → Secrets → Codespaces**), Render et Vercel.
-- Renseignez `WA_APP_SECRET` en ligne pour vérifier la signature des webhooks Meta.
+- Sans `DASHBOARD_PASSWORD`, l'API refuse toutes les commandes. Le changer déconnecte tout le monde.
+- `WA_APP_SECRET` est obligatoire : sans lui, les réponses WhatsApp sont refusées. Les appels Twilio sont vérifiés avec `TWILIO_AUTH_TOKEN`.
 - Le jeton WhatsApp temporaire expire vite : créez un **utilisateur système** dans Meta Business pour un jeton durable.

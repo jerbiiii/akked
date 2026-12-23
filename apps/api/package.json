@@ -8,6 +8,7 @@
     "start:prod": "prisma db push --skip-generate && node dist/main",
     "start:dev": "nest start --watch",
     "typecheck": "tsc --noEmit",
+    "test": "nest build && node --test test/auth.test.js",
     "prisma:generate": "prisma generate",
     "prisma:migrate": "prisma migrate dev",
     "postinstall": "prisma generate"

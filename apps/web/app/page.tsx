@@ -1,7 +1,8 @@
 'use client';
 
 import { Fragment, useCallback, useEffect, useState } from 'react';
-import { api, Order, OrderStatus, Stats } from '@/lib/api';
+import { api, Order, OrderStatus, session, Stats } from '@/lib/api';
+import { Login } from './Login';
 import { Simulator } from './Simulator';
 
 const STATUS_LABEL: Record<OrderStatus, string> = {
@@ -18,7 +19,26 @@ const STATUS_LABEL: Record<OrderStatus, string> = {
 const EMPTY_FORM = { customerName: '', phone: '', address: '', product: '', amount: '', sendNow: true };
 const REFRESH_MS = 3000;
 
-export default function Dashboard() {
+/** Affiche la connexion ou le tableau de bord. */
+export default function Page() {
+  const [state, setState] = useState<'loading' | 'login' | 'expired' | 'open'>('loading');
+
+  useEffect(() => {
+    session.onEnd(() => setState('expired'));
+    setState(session.active() ? 'open' : 'login');
+  }, []);
+
+  function logout() {
+    session.end();
+    setState('login');
+  }
+
+  if (state === 'loading') return null;
+  if (state === 'open') return <Dashboard onLogout={logout} />;
+  return <Login expired={state === 'expired'} onDone={() => setState('open')} />;
+}
+
+function Dashboard({ onLogout }: { onLogout: () => void }) {
   const [orders, setOrders] = useState<Order[]>([]);
   const [stats, setStats] = useState<Stats | null>(null);
   const [form, setForm] = useState(EMPTY_FORM);
@@ -87,7 +107,9 @@ export default function Dashboard() {
           <h1>Akked</h1>
           <div className="muted">Confirmation automatique des commandes · WhatsApp + appel vocal en derja</div>
         </div>
-        <div className="muted">Mise à jour toutes les {REFRESH_MS / 1000} s</div>
+        <div className="muted">
+          Mise à jour toutes les {REFRESH_MS / 1000} s <button onClick={onLogout}>Se déconnecter</button>
+        </div>
       </header>
 
       {error && <div className="alert error">{error}</div>}
