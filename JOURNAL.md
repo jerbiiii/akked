@@ -51,15 +51,19 @@ Seule clé nécessaire pour la voix : `GROQ_API_KEY` (gratuite). Le texte marche
 - La tâche était désactivée. Dernière exécution : vendredi 18/12 à 0 h 10, « Failed (output too large) ». `/health` ne renvoie que 49 octets : cron-job.org a donc reçu une autre page, sans doute de Render (cause exacte non confirmée, les journaux de cette date ne sont plus disponibles).
 - Correction : tâche réactivée, méthode `HEAD` (réponse sans contenu), réponses enregistrées dans l'historique pour diagnostiquer un nouvel échec.
 
-## 6 bis. WhatsApp Cloud API (en cours, repris le 23/12/2026)
+## 6 bis. WhatsApp Cloud API (⛔ bloqué par Meta le 23/12/2026)
+> **Compte WhatsApp désactivé par Meta le 23/12/2026**, quelques minutes après l'envoi des deux modèles. Motif affiché : non-respect de la politique commerciale de WhatsApp, **sans règle précise** ; durée affichée : permanente. Cause réelle inconnue. Aucun message n'avait été envoyé.
+> Recours : demande de révision par *Business Support Home → Contact support* (Direct Support). Ne pas créer un autre compte pour contourner le blocage pendant la révision.
+> En attendant : la démo passe par 🧪 Simuler, qui n'a pas besoin de WhatsApp.
+
 | Étape | État |
 |---|---|
 | Compte développeur Meta | ✅ débloqué le 23/12 |
 | App Meta « Akked » (ID `1809770216745251`), portefeuille « Akked » | ✅ créés ; portefeuille non vérifié |
 | Conditions WhatsApp Business / Cloud API | ✅ acceptées par l'équipe |
-| Numéro de test **+1 555 648 9873** (Phone Number ID `1436211519585370`) | ✅ |
+| Numéro de test **+1 555 648 9873** (Phone Number ID `1436211519585370`) | ⛔ inutilisable tant que le compte est désactivé |
 | Destinataires (5 maximum, chacun validé par un code) | ⏳ à ajouter par l'équipe |
-| Modèles `akked_confirmation` et `akked_relance` (Utilité, `fr`, 4 variables, 3 boutons, validité 12 h) | ⏳ envoyés le 23/12, en cours d'examen chez Meta |
+| Modèles `akked_confirmation` et `akked_relance` (Utilité, `fr`, 4 variables, 3 boutons, validité 12 h) | ⏳ envoyés le 23/12, « In review » au moment du blocage |
 | Clés dans Render : `WA_PHONE_NUMBER_ID`, `WA_ACCESS_TOKEN`, `WA_VERIFY_TOKEN`, `WA_APP_SECRET` | ⏳ à saisir par l'équipe |
 | Webhook `https://akked-api.onrender.com/webhooks/whatsapp`, champ `messages` | ⏳ après les clés (Meta vérifie `WA_VERIFY_TOKEN` auprès de l'API) |
 | Test d'un vrai envoi | ⏳ |
