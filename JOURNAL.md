@@ -78,6 +78,7 @@ Avant, toute personne ayant l'adresse pouvait lire et modifier les commandes.
 - **Webhooks** : signature Meta (`WA_APP_SECRET`) et signature Twilio désormais obligatoires.
 - **Build corrigé** : le cache TypeScript produisait un `dist` incomplet en local.
 - **Tests** : `npm test -w apps/api` (9 tests, sans base de données). Interface vérifiée en local dans le navigateur.
+- **En ligne** : mot de passe enregistré dans Render, connexion confirmée par l'équipe le 23/12. Sans connexion, `/orders` répond 401.
 - **Limite** : un seul compte pour tous. Il faudra un compte par vendeur avant d'en accueillir plusieurs.
 
 ## 7. Le MVP en ligne
