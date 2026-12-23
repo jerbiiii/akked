@@ -81,11 +81,17 @@ Avant, toute personne ayant l'adresse pouvait lire et modifier les commandes.
 - **En ligne** : mot de passe enregistré dans Render, connexion confirmée par l'équipe le 23/12. Sans connexion, `/orders` répond 401.
 - **Limite** : un seul compte pour tous. Il faudra un compte par vendeur avant d'en accueillir plusieurs.
 
+## 6 quater. Suppression d'une commande (23/12/2026)
+- Bouton « 🗑 Supprimer » avec confirmation : efface définitivement la commande, ses échanges et ses appels. Sert à nettoyer après une démo et à répondre à un client qui demande l'effacement de ses données.
+- Une relance programmée ou un bouton WhatsApp lié à une commande supprimée est ignoré.
+- Reste à faire : suppression automatique après 12 mois, consentement et déclaration INPDP avant de vrais clients.
+- Meta : le compte développeur demande toujours une confirmation (vérifié le 23/12 vers 21 h 35).
+
 ## 7. Le MVP en ligne
 - **Tableau de bord :** <https://akked-gamma.vercel.app>
 - **API :** <https://akked-api.onrender.com>. Ping cron-job.org toutes les 10 min (≈ 730 h/mois, sous les 750 h gratuites). Si le ping s'arrête, elle s'endort et la 1re requête prend ~1 min : ouvrir le tableau de bord 2 min avant une démo
 - **Démo :** créer une commande (décocher « Envoyer le WhatsApp »), cliquer 🧪 Simuler, répondre comme le client.
-- Les 2 commandes de test (« Test Démo », « Amira ») sont dans la base : à garder ou supprimer depuis Supabase → Table Editor → `Order`.
+- Les 2 commandes de test (« Test Démo », « Amira ») sont dans la base : à garder ou supprimer avec le bouton 🗑 du tableau de bord.
 
 ### Problèmes rencontrés et corrections
 - **L'API écoutait sur `API_PORT`** alors que Render impose `PORT` → corrigé dans `main.ts`.

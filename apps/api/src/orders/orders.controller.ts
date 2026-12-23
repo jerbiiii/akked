@@ -1,4 +1,4 @@
-import { BadRequestException, Body, Controller, Get, Param, Post, UploadedFile, UseInterceptors } from '@nestjs/common';
+import { BadRequestException, Body, Controller, Delete, Get, HttpCode, Param, Post, UploadedFile, UseInterceptors } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { ConfirmationService } from '../confirmation/confirmation.service';
 import { CreateOrderDto, ImportCsvDto, SetStatusDto, SimulateTextDto } from './orders.dto';
@@ -65,5 +65,12 @@ export class OrdersController {
   @Post(':id/status')
   setStatus(@Param('id') id: string, @Body() dto: SetStatusDto) {
     return this.orders.setStatus(id, dto.status);
+  }
+
+  /** Suppression définitive : commande, échanges et appels. */
+  @Delete(':id')
+  @HttpCode(204)
+  remove(@Param('id') id: string) {
+    return this.orders.remove(id);
   }
 }

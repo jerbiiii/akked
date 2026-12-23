@@ -12,8 +12,12 @@ const { TwilioService } = require('../dist/integrations/twilio.service');
 
 const PASSWORD = 'mot-de-passe-de-test';
 const calls = [];
+const deleted = [];
+const ordersPrisma = {
+  order: { deleteMany: async (q) => { deleted.push(q); return { count: q.where.id === 'existe' ? 1 : 0 }; } },
+};
 const fakes = new Map([
-  [OrdersService, { list: () => [], stats: () => ({ total: 0 }) }],
+  [OrdersService, Object.assign(new OrdersService(ordersPrisma, {}), { list: () => [], stats: () => ({ total: 0 }) })],
   [ConfirmationService, { applyIntent: (...a) => calls.push(a), handleIncomingWhatsapp: (m) => calls.push(m) }],
 ]);
 const PUBLIC_URL = 'https://api.test';
@@ -51,6 +55,30 @@ test('toutes les routes /orders refusent une requête sans jeton', async () => {
   for (const p of ['/orders', '/orders/stats']) assert.equal((await get(p)).status, 401, p);
   for (const p of ['', '/import', '/x/start', '/x/call', '/x/simulate/text', '/x/simulate/voice', '/x/status'])
     assert.equal((await fetch(`${base}/orders${p}`, { method: 'POST' })).status, 401, p);
+});
+
+test('suppression : refusée sans jeton, 204 avec, 404 si la commande est absente', async () => {
+  const { token } = await (await login(PASSWORD)).json();
+  const del = (id, t) => fetch(`${base}/orders/${id}`, { method: 'DELETE', headers: t ? { Authorization: `Bearer ${t}` } : {} });
+  assert.equal((await del('existe')).status, 401);
+  assert.deepEqual(deleted, []);
+  assert.equal((await del('existe', token)).status, 204);
+  assert.deepEqual(deleted, [{ where: { id: 'existe' } }]);
+  assert.equal((await del('absente', token)).status, 404);
+});
+
+test('commande supprimée : relance, appel et bouton ignorés, autres erreurs conservées', async () => {
+  const jobs = {};
+  let find = async () => null;
+  const prisma = { order: { findUnique: () => find(), count: async () => 0 } };
+  const queue = { register: async (name, handler) => (jobs[name] = handler) };
+  const service = new ConfirmationService(prisma, {}, { isConfigured: () => true }, {}, queue);
+  await service.onApplicationBootstrap();
+  await jobs['akked-reminder']({ orderId: 'x' });
+  await jobs['akked-call']({ orderId: 'x' });
+  await service.handleIncomingWhatsapp({ type: 'button', from: '216', button: { payload: 'CONFIRM:x' } });
+  find = async () => { throw new Error('base indisponible'); };
+  await assert.rejects(jobs['akked-reminder']({ orderId: 'x' }), /base indisponible/);
 });
 
 test('bon mot de passe : jeton accepté', async () => {

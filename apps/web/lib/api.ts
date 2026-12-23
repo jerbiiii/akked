@@ -124,5 +124,6 @@ export const api = {
   importCsv: (csv: string) =>
     request<{ created: number; errors: string[] }>('/orders/import', { method: 'POST', body: JSON.stringify({ csv }) }),
   start: (id: string) => request<{ ok: true }>(`/orders/${id}/start`, { method: 'POST' }),
+  remove: (id: string) => request<unknown>(`/orders/${id}`, { method: 'DELETE' }),
   call: (id: string) => request<{ ok: true }>(`/orders/${id}/call`, { method: 'POST' }),
 };

@@ -53,10 +53,22 @@ export class ConfirmationService implements OnApplicationBootstrap {
   ) {}
 
   async onApplicationBootstrap() {
-    await this.queue.register<{ orderId: string }>(REMINDER_JOB, ({ orderId }) => this.sendReminder(orderId));
+    await this.queue.register<{ orderId: string }>(REMINDER_JOB, ({ orderId }) =>
+      this.ignoreIfDeleted(() => this.sendReminder(orderId)),
+    );
     await this.queue.register<{ orderId: string }>(CALL_JOB, async ({ orderId }) => {
-      await this.callNow(orderId, { onlyIfOpen: true });
+      await this.ignoreIfDeleted(() => this.callNow(orderId, { onlyIfOpen: true }));
     });
+  }
+
+  /** Commande supprimée avant sa relance : rien à envoyer, inutile de réessayer. */
+  private async ignoreIfDeleted(job: () => Promise<void>) {
+    try {
+      await job();
+    } catch (err) {
+      if (!(err instanceof NotFoundException)) throw err;
+      this.logger.log('Tâche ignorée : commande supprimée');
+    }
   }
 
   /** Délai avant relance : 2 min en mode démo, 2 h sinon. */
@@ -173,6 +185,8 @@ export class ConfirmationService implements OnApplicationBootstrap {
     const [action, orderId] = payload.split(':') as [ButtonAction, string];
     const intent = BUTTON_INTENT[action];
     if (!intent || !orderId) return this.logger.warn(`Bouton inconnu : ${payload}`);
+    const exists = await this.prisma.order.count({ where: { id: orderId } });
+    if (!exists) return this.logger.log('Bouton ignoré : commande supprimée');
     await this.logEvent(orderId, 'WHATSAPP', 'IN', `Bouton : ${action}`);
     const status = await this.applyIntent(orderId, intent);
     await this.replyForStatus(from, status);

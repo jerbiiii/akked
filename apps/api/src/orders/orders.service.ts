@@ -1,4 +1,4 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { OrderStatus } from '@prisma/client';
 import { normalizeTnPhone } from '../common/phone';
 import { parseOrdersCsv } from '../common/csv';
@@ -105,5 +105,11 @@ export class OrdersService {
   async setStatus(id: string, status: OrderStatus) {
     await this.prisma.order.update({ where: { id }, data: { status } });
     return { id, status };
+  }
+
+  /** Les échanges et les appels liés sont supprimés en cascade par la base. */
+  async remove(id: string): Promise<void> {
+    const { count } = await this.prisma.order.deleteMany({ where: { id } });
+    if (!count) throw new NotFoundException('Commande introuvable');
   }
 }

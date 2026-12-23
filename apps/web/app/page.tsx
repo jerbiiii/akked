@@ -92,6 +92,11 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
     });
   }
 
+  function removeOrder(o: Order) {
+    const question = `Supprimer définitivement la commande de ${o.customerName || 'ce client'} (${o.product}) et tous ses échanges ?`;
+    if (window.confirm(question)) run(`remove-${o.id}`, () => api.remove(o.id), 'Commande supprimée.');
+  }
+
   async function importFile(file: File) {
     const csv = await file.text();
     await run('import', async () => {
@@ -227,6 +232,9 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
                         </button>
                         <button onClick={() => setSimFor(simFor === o.id ? null : o.id)}>
                           🧪 {simFor === o.id ? 'Fermer' : 'Simuler'}
+                        </button>
+                        <button disabled={busy === `remove-${o.id}`} onClick={() => removeOrder(o)}>
+                          🗑 Supprimer
                         </button>
                       </div>
                     </td>
