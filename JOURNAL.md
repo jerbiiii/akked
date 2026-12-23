@@ -97,6 +97,7 @@ Avant, toute personne ayant l'adresse pouvait lire et modifier les commandes.
 - Essais réels : « نبدّل العنوان » compris une fois sur deux (entendu « بدا نرن وين »).
 - **Vocabulaire attendu** fourni à Whisper ; **silences** et texte inventé écartés ; fin d'enregistrement moins coupée dans le simulateur.
 - **Avis d'une IA** (Groq, `openai/gpt-oss-120b`) seulement si aucun mot-clé n'est trouvé. Si elle est en panne : « Pas compris ».
+- **Testé en ligne, à l'écrit** : « ابعثهالي » → confirmation, « ma 3adech lezma » → annulation, « توا نسكن في سوسة » → adresse, 2 questions → « Pas compris ». « بدا نرن وين » reste « Pas compris » (trop déformé). Effet du vocabulaire sur la voix : à mesurer au micro.
 - **Limite gratuite Groq** (doc du 23/12) : 100 transcriptions et 100 avis d'IA par jour, 10 par minute. Suffisant pour les démos, pas pour un vrai vendeur actif.
 - **Données personnelles** : les voix, et les textes sans mot-clé, partent chez Groq (États-Unis). À indiquer dans la déclaration INPDP.
 - **À faire** : collecter 20 à 30 réponses de vraies personnes et mesurer le taux de réussite.
