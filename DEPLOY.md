@@ -12,7 +12,7 @@ Objectif : ne plus dépendre d'un PC puissant. On **développe dans le navigateu
 | **API** (NestJS + transcription Groq + intentions) | **Render**, offre Free | 750 h/mois, **s'endort après 15 min** sans requête (réveil ~1 min) | À vérifier à l'inscription (sources contradictoires) |
 | Garder l'API éveillée | **cron-job.org** : appel de `/health` toutes les 10 min | Un service allumé 24 h/24 ≈ 730 h < 750 h | Non |
 | **Tableau de bord** (Next.js) | **Vercel**, offre Hobby | Usage non commercial ; suffisant pour une démo | Non |
-| **Transcription derja** | **Groq** (Whisper large-v3) | ~20 requêtes/min, ~2 000/jour | Non |
+| **Transcription derja** | **Groq** (Whisper large-v3) | 10 requêtes/min, **100/jour** (doc Groq, 23/12/2026) | Non |
 | WhatsApp | Numéro de test Meta | 5 destinataires | Non |
 | Appels | Essai Twilio | ~75 min, numéros vérifiés uniquement | Non |
 

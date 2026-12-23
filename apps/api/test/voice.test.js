@@ -39,6 +39,9 @@ const CASES = [
   ['ما نكونفيرميش', 'unclear'],
   ['Amém.', 'unclear'],
   ['شكرا', 'unclear'],
+  ['انبطل', 'cancel'],
+  ['انأكد', 'confirm'],
+  ['انبدل', 'change_address'],
 ];
 for (const [text, expected] of CASES) {
   test(`« ${text} » → ${expected}`, () => assert.equal(detectIntent(text).intent, expected));
@@ -49,7 +52,7 @@ test('la transcription impose l’arabe, sauf GROQ_STT_LANGUAGE=auto', async () 
   const sent = [];
   process.env.GROQ_API_KEY = 'test';
   delete process.env.GROQ_STT_LANGUAGE;
-  global.fetch = async (_url, init) => (sent.push(init.body.get('language')), Response.json({ text: ' إيه باهي ' }));
+  global.fetch = async (_url, init) => (sent.push(init.body.get('language')), assert.ok(init.body.get('prompt')), Response.json({ text: ' إيه باهي ' }));
   try {
     const result = await new VoiceAiClient().understand(Buffer.from('x'), 'a.webm', 'audio/webm');
     assert.equal(result.intent, 'confirm');
@@ -59,4 +62,50 @@ test('la transcription impose l’arabe, sauf GROQ_STT_LANGUAGE=auto', async () 
   } finally {
     global.fetch = realFetch;
   }
+});
+
+/** Remplace Groq : transcription puis avis de l'IA. */
+async function withGroq({ stt, llm }, run) {
+  const realFetch = global.fetch;
+  const calls = [];
+  process.env.GROQ_API_KEY = 'test';
+  global.fetch = async (url, init) => {
+    calls.push({ url, init });
+    if (url.includes('/audio/')) return Response.json(stt);
+    if (llm instanceof Error) throw llm;
+    return typeof llm === 'number' ? new Response('limite', { status: llm }) : Response.json({ choices: [{ message: { content: llm } }] });
+  };
+  try {
+    return await run(new VoiceAiClient(), calls);
+  } finally {
+    global.fetch = realFetch;
+  }
+}
+const audio = [Buffer.from('x'), 'a.webm', 'audio/webm'];
+
+test('IA consultée seulement si aucun mot-clé n’est trouvé', () =>
+  withGroq({ llm: '{"intent":"change_address"}' }, async (client, calls) => {
+    assert.equal((await client.classify('نأكّد')).intent, 'confirm');
+    assert.equal((await client.classify('موش باهي')).intent, 'unclear');
+    assert.equal((await client.classify('؟!')).intent, 'unclear');
+    assert.equal(calls.length, 0);
+    assert.deepEqual(await client.classify('بدا نرن وين'), { text: 'بدا نرن وين', intent: 'change_address', confidence: 0.7 });
+    assert.equal(calls.length, 1);
+  }));
+
+test('IA en panne, limitée ou réponse invalide : « pas compris », jamais d’erreur', async () => {
+  for (const llm of [429, 500, new Error('réseau'), 'pas du json', '{"intent":"autre"}', '{}'])
+    await withGroq({ llm }, async (client) => assert.equal((await client.classify('chkoun enti ?')).intent, 'unclear'));
+});
+
+test('silence ou vocabulaire recopié par Whisper : ignoré, sans consulter l’IA', async () => {
+  const silence = { text: 'نأكّد', segments: [{ text: 'نأكّد', no_speech_prob: 0.9, avg_logprob: -1.4 }] };
+  const echo = { text: 'إيه، باهي، نأكّد، لا، نبطّل، نبدّل العنوان' };
+  for (const stt of [silence, echo])
+    await withGroq({ stt, llm: '{"intent":"confirm"}' }, async (client, calls) => {
+      assert.deepEqual(await client.understand(...audio), { text: '', intent: 'unclear', confidence: 0 });
+      assert.equal(calls.length, 1);
+    });
+  const voice = { text: 'x', segments: [{ text: ' إيه نأكّد', no_speech_prob: 0.05, avg_logprob: -0.3 }] };
+  await withGroq({ stt: voice }, async (client) => assert.equal((await client.understand(...audio)).intent, 'confirm'));
 });

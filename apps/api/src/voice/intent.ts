@@ -28,11 +28,12 @@ const ADDRESS_LATIN = new Set(['adresse', 'adress', 'address', "l'adresse", 'nba
 // Écriture arabe, déjà normalisée (sans hamza ni voyelles courtes)
 const CONFIRM_AR = new Set(['ايوه', 'ايوا', 'باهي', 'بهي', 'نعم', 'اكيد', 'ناكد', 'ناكدها', 'اكد', 'مريقل', 'واخا', 'اوكي', 'اوكيه', 'مزيان', 'موافق', 'تمام', 'وي']);
 /** إيه / إييه, puis كونفيرمي et ses variantes (« nconfirmi » écrit par Whisper). */
-const CONFIRM_AR_PATTERN = /^(اي+ه?|ن?كو?نفي?رمي?(ها)?)$/;
+const CONFIRM_AR_PATTERN = /^(اي+ه?|ا?ناكد(ها|و)?|ن?كو?نفي?رمي?(ها)?)$/;
 const CANCEL_AR = new Set(['لا', 'لالا', 'نبطل', 'نبطلها', 'بطل', 'بطلها', 'ابطل', 'نلغي', 'نلغيها', 'الغي', 'الغيها', 'نون']);
-/** ما نحبش / مانحبهاش */
-const CANCEL_AR_PATTERN = /^(ما)?نحب(ها|و)?ش$/;
+/** ما نحبش / مانحبهاش, انبطل */
+const CANCEL_AR_PATTERN = /^((ما)?نحب(ها|و)?ش|ا?نبطل(ها|و)?)$/;
 const ADDRESS_AR = new Set(['عنوان', 'العنوان', 'عنواني', 'نبدل', 'نبدلها', 'بدل', 'البلاصة', 'بلاصة', 'لادريس', 'لادريسة', 'الادريسة']);
+const ADDRESS_AR_PATTERN = /^ا?نبدل(ها|و)?$/;
 /** « mouch behi » ne doit jamais confirmer : dans le doute, on redemande. */
 const NEGATION = new Set(['mouch', 'moch', 'mech', 'manich', 'موش', 'مش', 'مانيش']);
 
@@ -62,8 +63,9 @@ export function detectIntent(text: string): IntentResult {
   const set = new Set(tokens);
   const shortAnswer = tokens.length <= 3;
 
-  const wantsAddress = countIn(set, ADDRESS_LATIN, ADDRESS_AR) > 0 || joined.includes('adress');
   const matching = (pattern: RegExp) => [...set].filter((t) => pattern.test(t)).length;
+  const wantsAddress =
+    countIn(set, ADDRESS_LATIN, ADDRESS_AR) + matching(ADDRESS_AR_PATTERN) > 0 || joined.includes('adress');
   const confirmHits = countIn(set, CONFIRM_LATIN, CONFIRM_AR) + matching(CONFIRM_AR_PATTERN);
   let cancelHits = countIn(set, CANCEL_LATIN, CANCEL_AR) + matching(CANCEL_AR_PATTERN);
   if (shortAnswer) cancelHits += countIn(set, WEAK_CANCEL_LATIN);

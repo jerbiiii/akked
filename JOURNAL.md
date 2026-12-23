@@ -93,6 +93,14 @@ Avant, toute personne ayant l'adresse pouvait lire et modifier les commandes.
 - **Prudence** : « mouch behi » / « موش باهي » ne confirme plus une commande : on redemande.
 - **Phrases** : `audio/README.md` est en écriture arabe et demande de dire « نأكّد » ou « نبطّل », a priori plus faciles à reconnaître que « ey » ou « le ».
 
+### Améliorations suivantes (23/12/2026)
+- Essais réels : « نبدّل العنوان » compris une fois sur deux (entendu « بدا نرن وين »).
+- **Vocabulaire attendu** fourni à Whisper ; **silences** et texte inventé écartés ; fin d'enregistrement moins coupée dans le simulateur.
+- **Avis d'une IA** (Groq, `openai/gpt-oss-120b`) seulement si aucun mot-clé n'est trouvé. Si elle est en panne : « Pas compris ».
+- **Limite gratuite Groq** (doc du 23/12) : 100 transcriptions et 100 avis d'IA par jour, 10 par minute. Suffisant pour les démos, pas pour un vrai vendeur actif.
+- **Données personnelles** : les voix, et les textes sans mot-clé, partent chez Groq (États-Unis). À indiquer dans la déclaration INPDP.
+- **À faire** : collecter 20 à 30 réponses de vraies personnes et mesurer le taux de réussite.
+
 ## 7. Le MVP en ligne
 - **Tableau de bord :** <https://akked-gamma.vercel.app>
 - **API :** <https://akked-api.onrender.com>. Ping cron-job.org toutes les 10 min (≈ 730 h/mois, sous les 750 h gratuites). Si le ping s'arrête, elle s'endort et la 1re requête prend ~1 min : ouvrir le tableau de bord 2 min avant une démo

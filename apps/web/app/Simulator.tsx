@@ -10,6 +10,8 @@ const INTENT_LABEL: Record<SimulationResult['intent'], string> = {
   unclear: '❓ Pas compris',
 };
 
+const STOP_DELAY_MS = 400;
+
 /**
  * Simulateur de démo gratuit : le vendeur joue le client, par texte, bouton
  * ou à la voix (micro du navigateur), sans WhatsApp ni Twilio.
@@ -42,7 +44,9 @@ export function Simulator({ order, onDone }: { order: Order; onDone: () => void 
   async function startRecording() {
     setError(null);
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const stream = await navigator.mediaDevices.getUserMedia({
+        audio: { channelCount: 1, noiseSuppression: true, echoCancellation: true, autoGainControl: true },
+      });
       const rec = new MediaRecorder(stream);
       chunks.current = [];
       rec.ondataavailable = (e) => e.data.size && chunks.current.push(e.data);
@@ -60,8 +64,10 @@ export function Simulator({ order, onDone }: { order: Order; onDone: () => void 
   }
 
   function stopRecording() {
-    recorder.current?.stop();
     setRecording(false);
+    setBusy(true);
+    // Petite marge : on coupe souvent la fin du dernier mot
+    setTimeout(() => recorder.current?.stop(), STOP_DELAY_MS);
   }
 
   return (
@@ -111,7 +117,7 @@ export function Simulator({ order, onDone }: { order: Order; onDone: () => void 
       {error && <div className="alert error" style={{ marginTop: 6, marginBottom: 0 }}>{error}</div>}
       {result && (
         <div className="result">
-          <div>« {result.text} »</div>
+          <div>{result.text ? `« ${result.text} »` : 'Aucune parole entendue : rapprochez-vous du micro.'}</div>
           <strong>{INTENT_LABEL[result.intent]}</strong>
           <span className="muted"> · confiance {Math.round(result.confidence * 100)} %</span>
         </div>
