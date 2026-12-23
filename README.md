@@ -75,10 +75,10 @@ cloudflared tunnel --url http://localhost:4000
 
 | Modèle | Corps proposé | Boutons (dans cet ordre) |
 |---|---|---|
-| `akked_confirmation` | `Ahla {{1}} 👋 Commande mte3ek men {{4}} : {{2}}, {{3}} DT. Tconfirmiha ?` | ✅ Nconfirmi · ❌ Nbattel · 📍 Nbaddel l'adresse |
-| `akked_relance` | `Ahla {{1}}, mazelna nestannew confirmation mte3 commande {{2}} ({{3}} DT) men {{4}}. Enzel aala bouton 👇` | mêmes boutons |
+| `akked_confirmation` | `Ahla {{1}} 👋 Commande mte3ek men {{4}} : {{2}}, {{3}} DT. Tconfirmiha ?` | Nconfirmi · Nbattel · Nbaddel l'adresse |
+| `akked_relance` | `Commande en attente de confirmation. Ahla {{1}}, commande mte3ek men {{4}} : {{2}}, {{3}} DT, mazelet ma tconfirmetch. Tconfirmiha walla tbattelha ?` | mêmes boutons |
 
-L'ordre des boutons compte : 0 = Confirmer, 1 = Annuler, 2 = Changer l'adresse.
+L'ordre des boutons compte : 0 = Confirmer, 1 = Annuler, 2 = Changer l'adresse. Réglez la validité du message sur 12 heures (10 minutes par défaut).
 
 ## Configuration Twilio (optionnel, essai gratuit)
 

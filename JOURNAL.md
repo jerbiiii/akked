@@ -51,24 +51,25 @@ Seule clé nécessaire pour la voix : `GROQ_API_KEY` (gratuite). Le texte marche
 - La tâche était désactivée. Dernière exécution : vendredi 18/12 à 0 h 10, « Failed (output too large) ». `/health` ne renvoie que 49 octets : cron-job.org a donc reçu une autre page, sans doute de Render (cause exacte non confirmée, les journaux de cette date ne sont plus disponibles).
 - Correction : tâche réactivée, méthode `HEAD` (réponse sans contenu), réponses enregistrées dans l'historique pour diagnostiquer un nouvel échec.
 
-## 6 bis. WhatsApp Cloud API (en cours, 16/12/2026)
+## 6 bis. WhatsApp Cloud API (en cours, repris le 23/12/2026)
 | Étape | État |
 |---|---|
-| Compte développeur Meta | ⛔ créé, mais Meta demande une confirmation par SMS (23/12) |
-| App Meta « Akked », cas d'usage WhatsApp | ⏳ formulaire rempli jusqu'à l'étape « Business » |
-| Portefeuille Business « Akked » | ⛔ Meta demande de **réessayer dans 1 heure** (limite pour les comptes récents) |
-| Numéro de test + 5 destinataires | ⏳ |
-| Modèles `akked_confirmation` et `akked_relance` (Utilité, 4 variables, 3 boutons) | ⏳ |
-| Webhook `https://akked-api.onrender.com/webhooks/whatsapp`, champ `messages` | ⏳ |
-| Clés dans Render : `WA_PHONE_NUMBER_ID`, `WA_ACCESS_TOKEN`, `WA_VERIFY_TOKEN`, `WA_APP_SECRET` | ⏳ (à saisir par l'équipe) |
+| Compte développeur Meta | ✅ débloqué le 23/12 |
+| App Meta « Akked » (ID `1809770216745251`), portefeuille « Akked » | ✅ créés ; portefeuille non vérifié |
+| Conditions WhatsApp Business / Cloud API | ✅ acceptées par l'équipe |
+| Numéro de test **+1 555 648 9873** (Phone Number ID `1436211519585370`) | ✅ |
+| Destinataires (5 maximum, chacun validé par un code) | ⏳ à ajouter par l'équipe |
+| Modèles `akked_confirmation` et `akked_relance` (Utilité, `fr`, 4 variables, 3 boutons, validité 12 h) | ⏳ envoyés le 23/12, en cours d'examen chez Meta |
+| Clés dans Render : `WA_PHONE_NUMBER_ID`, `WA_ACCESS_TOKEN`, `WA_VERIFY_TOKEN`, `WA_APP_SECRET` | ⏳ à saisir par l'équipe |
+| Webhook `https://akked-api.onrender.com/webhooks/whatsapp`, champ `messages` | ⏳ après les clés (Meta vérifie `WA_VERIFY_TOKEN` auprès de l'API) |
+| Test d'un vrai envoi | ⏳ |
 
-**Reprise :**
-1. <https://business.facebook.com> → créer le portefeuille « Akked » (nom, e-mail, puis lien de vérification reçu par e-mail).
-2. <https://developers.facebook.com/apps/creation/> → nom « Akked » → cas d'usage WhatsApp → choisir le portefeuille → créer l'app.
-3. Si Meta bloque encore : utiliser le compte Facebook (plus ancien) d'un autre membre de l'équipe.
-
-**À savoir pour les modèles :** Meta refuse un texte qui commence ou finit par une variable. Texte de relance prévu :
-`Ahla {{1}}, mazelna nestannew confirmation mte3 commande {{2}} ({{3}} DT) men {{4}}. Enzel aala bouton 👇`
+**À savoir pour les modèles :**
+- Meta refuse un texte qui commence ou finit par une variable.
+- Boutons sans emoji : Nconfirmi · Nbattel · Nbaddel l'adresse. L'emoji ✅ disparaissait à la saisie ; le code n'utilise que l'ordre des boutons.
+- Le premier texte de relance (« mazelna nestannew confirmation… Enzel aala bouton 👇 ») a été jugé « Marketing » par Meta, avec refus annoncé. Texte envoyé à la place :
+  `Commande en attente de confirmation. Ahla {{1}}, commande mte3ek men {{4}} : {{2}}, {{3}} DT, mazelet ma tconfirmetch. Tconfirmiha walla tbattelha ?`
+- Validité de 12 h : sans ce réglage, un message non remis en 10 minutes (téléphone éteint) serait abandonné.
 
 ## 6 ter. Connexion par mot de passe (23/12/2026)
 Avant, toute personne ayant l'adresse pouvait lire et modifier les commandes.
@@ -85,7 +86,6 @@ Avant, toute personne ayant l'adresse pouvait lire et modifier les commandes.
 - Bouton « 🗑 Supprimer » avec confirmation : efface définitivement la commande, ses échanges et ses appels. Sert à nettoyer après une démo et à répondre à un client qui demande l'effacement de ses données.
 - Une relance programmée ou un bouton WhatsApp lié à une commande supprimée est ignoré.
 - Reste à faire : suppression automatique après 12 mois, consentement et déclaration INPDP avant de vrais clients.
-- Meta : le compte développeur demande toujours une confirmation (vérifié le 23/12 vers 21 h 35).
 
 ## 6 quinquies. Reconnaissance vocale en arabe (23/12/2026)
 - **Problème** (test au micro) : Whisper devinait la langue et croyait entendre du portugais : « Amém », « Ei, bem », « E aí, bebê ? » → « Pas compris ».
