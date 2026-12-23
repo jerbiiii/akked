@@ -250,3 +250,32 @@ main.login {
   max-width: 400px;
   padding-top: 12vh;
 }
+
+.calculator {
+  margin-bottom: 20px;
+}
+
+.calculator summary {
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.calculator-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+  align-items: end;
+  margin: 16px 0;
+}
+
+.calculator .stats {
+  margin-bottom: 8px;
+}
+
+.calculator .loss {
+  color: var(--bad);
+}
+
+.calculator .gain {
+  color: var(--good);
+}

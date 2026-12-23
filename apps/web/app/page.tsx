@@ -3,6 +3,7 @@
 import { Fragment, useCallback, useEffect, useState } from 'react';
 import { api, Order, OrderStatus, session, Stats } from '@/lib/api';
 import { Login } from './Login';
+import { LossCalculator } from './LossCalculator';
 import { Simulator } from './Simulator';
 
 const STATUS_LABEL: Record<OrderStatus, string> = {
@@ -142,6 +143,8 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
           <div className="value">{stats ? `${stats.savedDt} DT` : '–'}</div>
         </div>
       </section>
+
+      <LossCalculator />
 
       <div className="grid-2">
         <section className="card">

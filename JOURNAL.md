@@ -107,6 +107,14 @@ Avant, toute personne ayant l'adresse pouvait lire et modifier les commandes.
 - **Mesure intégrée** : après chaque réponse vocale dans 🧪 Simuler, cliquer sur ce que la personne voulait dire. Le taux de réussite, les actions déclenchées à tort et les dernières erreurs s'affichent (table `VoiceTrial`, sans audio ni lien avec un client).
 - **À faire** : collecter 20 à 30 réponses de vraies personnes. Objectif : 0 action déclenchée à tort.
 
+## 6 sexies. Calculateur de pertes (23/12/2026)
+Outil de vente dans le tableau de bord (« 💸 Calculateur de pertes », replié par défaut), pour l'étape 1 du script de démo.
+- **Saisie** : commandes par mois, colis retournés, coût d'un retour (15 DT par défaut), part des retours évitables (30 % par défaut).
+- **Résultat** : perte par mois et par an, montant récupérable, gain net après abonnement (formule la moins chère de l'étude), nombre de retours à éviter pour le rembourser.
+- **Honnêteté** : les 30 % sont une hypothèse, pas une mesure ; à remplacer par le résultat des essais. Si Akked coûte plus qu'il ne rapporte (petit volume), l'écran le dit.
+- **Rien n'est enregistré** : les chiffres du vendeur restent dans le navigateur.
+- **Tests** : `npm test -w apps/web` (5 tests).
+
 ## 7. Le MVP en ligne
 - **Tableau de bord :** <https://akked-gamma.vercel.app>
 - **API :** <https://akked-api.onrender.com>. Ping cron-job.org toutes les 10 min (≈ 730 h/mois, sous les 750 h gratuites). Si le ping s'arrête, elle s'endort et la 1re requête prend ~1 min : ouvrir le tableau de bord 2 min avant une démo
