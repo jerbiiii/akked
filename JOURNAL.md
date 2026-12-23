@@ -53,7 +53,7 @@ Seule clé nécessaire pour la voix : `GROQ_API_KEY` (gratuite). Le texte marche
 
 ## 6 bis. WhatsApp Cloud API (⛔ bloqué par Meta le 23/12/2026)
 > **Compte WhatsApp désactivé par Meta le 23/12/2026**, quelques minutes après l'envoi des deux modèles. Motif affiché : non-respect de la politique commerciale de WhatsApp, **sans règle précise** ; durée affichée : permanente. Cause réelle inconnue. Aucun message n'avait été envoyé.
-> Recours : demande de révision par *Business Support Home → Contact support* (Direct Support). Ne pas créer un autre compte pour contourner le blocage pendant la révision.
+> Recours : demande de révision envoyée au support Meta le 23/12/2026 à 22 h 19, dossier `29602970846022902` : <https://business.facebook.com/direct-support/case-detail/29602970846022902/?business_id=4257458051052825>. Type choisi : « Appeal API Onboarding Decision » ; « Appeal Business Ban Decision » exige un numéro actif, que le formulaire ne propose pas pour un compte désactivé. Réponse attendue. Ne pas créer un autre compte pour contourner le blocage pendant la révision.
 > En attendant : la démo passe par 🧪 Simuler, qui n'a pas besoin de WhatsApp.
 
 | Étape | État |
