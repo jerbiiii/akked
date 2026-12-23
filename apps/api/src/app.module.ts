@@ -14,13 +14,14 @@ import { OrdersController } from './orders/orders.controller';
 import { OrdersService } from './orders/orders.service';
 import { PrismaService } from './prisma.service';
 import { QueueService } from './queue.service';
+import { TrialsController } from './trials/trials.controller';
 
 /**
  * Un seul module pour le MVP : simple à lire pour toute l'équipe.
  * À découper en modules (orders, confirmation, integrations) quand le code grandira.
  */
 @Module({
-  controllers: [HealthController, AuthController, OrdersController, WhatsappWebhookController, VoiceWebhookController],
+  controllers: [HealthController, AuthController, OrdersController, TrialsController, WhatsappWebhookController, VoiceWebhookController],
   providers: [
     { provide: APP_GUARD, useClass: AuthGuard },
     AuthService,

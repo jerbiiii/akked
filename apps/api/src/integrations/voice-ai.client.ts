@@ -14,7 +14,7 @@ const GROQ_STT_URL = 'https://api.groq.com/openai/v1/audio/transcriptions';
 const GROQ_CHAT_URL = 'https://api.groq.com/openai/v1/chat/completions';
 
 /** Vocabulaire attendu, donné à Whisper pour l'aider à écrire la derja. */
-const ANSWER_HINT = 'مكالمة بالدارجة التونسية: إيه، باهي، نأكّد، لا، نبطّل، نبدّل العنوان، موش باهي.';
+const ANSWER_HINT = 'مكالمة بالدارجة التونسية: إيه، باهي، نأكّد، ابعثهالي، لا، نبطّل، نبدّل العنوان، موش باهي.';
 const ADDRESS_HINT = 'عنوان توصيل في تونس: نهج، شارع، حي، عمارة، طابق، قدّام، بحذا.';
 
 const LLM_TIMEOUT_MS = 6000;

@@ -42,6 +42,8 @@ const CASES = [
   ['انبطل', 'cancel'],
   ['انأكد', 'confirm'],
   ['انبدل', 'change_address'],
+  ['ابعثهالي', 'confirm'],
+  ['ما تبعثهاليش', 'unclear'],
 ];
 for (const [text, expected] of CASES) {
   test(`« ${text} » → ${expected}`, () => assert.equal(detectIntent(text).intent, expected));
@@ -100,7 +102,7 @@ test('IA en panne, limitée ou réponse invalide : « pas compris », jamais d�
 
 test('silence ou vocabulaire recopié par Whisper : ignoré, sans consulter l’IA', async () => {
   const silence = { text: 'نأكّد', segments: [{ text: 'نأكّد', no_speech_prob: 0.9, avg_logprob: -1.4 }] };
-  const echo = { text: 'إيه، باهي، نأكّد، لا، نبطّل، نبدّل العنوان' };
+  const echo = { text: 'إيه، باهي، نأكّد، ابعثهالي، لا، نبطّل، نبدّل العنوان' };
   for (const stt of [silence, echo])
     await withGroq({ stt, llm: '{"intent":"confirm"}' }, async (client, calls) => {
       assert.deepEqual(await client.understand(...audio), { text: '', intent: 'unclear', confidence: 0 });

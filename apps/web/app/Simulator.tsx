@@ -2,6 +2,7 @@
 
 import { useRef, useState } from 'react';
 import { api, Order, SimulationResult } from '@/lib/api';
+import { TrialFeedback } from './TrialFeedback';
 
 const INTENT_LABEL: Record<SimulationResult['intent'], string> = {
   confirm: '✅ Confirmation',
@@ -22,16 +23,19 @@ export function Simulator({ order, onDone }: { order: Order; onDone: () => void 
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<SimulationResult | null>(null);
   const [error, setError] = useState<string | null>(null);
+  /** Numéro de la réponse vocale à noter ; null pour un texte ou une adresse dictée. */
+  const [trial, setTrial] = useState<number | null>(null);
   const recorder = useRef<MediaRecorder | null>(null);
   const chunks = useRef<Blob[]>([]);
 
   const waitingAddress = order.status === 'ADDRESS_CHANGE' && !order.newAddress;
 
-  async function send(action: () => Promise<SimulationResult>) {
+  async function send(action: () => Promise<SimulationResult>, isVoiceAnswer = false) {
     setBusy(true);
     setError(null);
     try {
       setResult(await action());
+      setTrial(isVoiceAnswer ? Date.now() : null);
       setText('');
       onDone();
     } catch (e) {
@@ -53,7 +57,7 @@ export function Simulator({ order, onDone }: { order: Order; onDone: () => void 
       rec.onstop = () => {
         stream.getTracks().forEach((t) => t.stop());
         const audio = new Blob(chunks.current, { type: rec.mimeType || 'audio/webm' });
-        send(() => api.simulateVoice(order.id, audio));
+        send(() => api.simulateVoice(order.id, audio), !waitingAddress);
       };
       recorder.current = rec;
       rec.start();
@@ -120,6 +124,7 @@ export function Simulator({ order, onDone }: { order: Order; onDone: () => void 
           <div>{result.text ? `« ${result.text} »` : 'Aucune parole entendue : rapprochez-vous du micro.'}</div>
           <strong>{INTENT_LABEL[result.intent]}</strong>
           <span className="muted"> · confiance {Math.round(result.confidence * 100)} %</span>
+          {trial && <TrialFeedback key={trial} text={result.text} detected={result.intent} />}
         </div>
       )}
     </div>

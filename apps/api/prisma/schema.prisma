@@ -81,3 +81,12 @@ model CallAttempt {
   recordingUrl String?
   createdAt    DateTime @default(now())
 }
+
+/// Essai de reconnaissance vocale noté par l'équipe (sans audio ni lien avec un client)
+model VoiceTrial {
+  id        String   @id @default(cuid())
+  text      String
+  detected  String
+  expected  String
+  createdAt DateTime @default(now())
+}

@@ -28,7 +28,7 @@ const ADDRESS_LATIN = new Set(['adresse', 'adress', 'address', "l'adresse", 'nba
 // Écriture arabe, déjà normalisée (sans hamza ni voyelles courtes)
 const CONFIRM_AR = new Set(['ايوه', 'ايوا', 'باهي', 'بهي', 'نعم', 'اكيد', 'ناكد', 'ناكدها', 'اكد', 'مريقل', 'واخا', 'اوكي', 'اوكيه', 'مزيان', 'موافق', 'تمام', 'وي']);
 /** إيه / إييه, puis كونفيرمي et ses variantes (« nconfirmi » écrit par Whisper). */
-const CONFIRM_AR_PATTERN = /^(اي+ه?|ا?ناكد(ها|و)?|ن?كو?نفي?رمي?(ها)?)$/;
+const CONFIRM_AR_PATTERN = /^(اي+ه?|ا?ناكد(ها|و)?|ن?كو?نفي?رمي?(ها)?|ا?بعث(ي?ها|ي?هو|و)?لي)$/;
 const CANCEL_AR = new Set(['لا', 'لالا', 'نبطل', 'نبطلها', 'بطل', 'بطلها', 'ابطل', 'نلغي', 'نلغيها', 'الغي', 'الغيها', 'نون']);
 /** ما نحبش / مانحبهاش, انبطل */
 const CANCEL_AR_PATTERN = /^((ما)?نحب(ها|و)?ش|ا?نبطل(ها|و)?)$/;

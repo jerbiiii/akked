@@ -40,6 +40,8 @@ from app.intent import detect_intent
         ("انبطل", "cancel"),
         ("انأكد", "confirm"),
         ("انبدل", "change_address"),
+        ("ابعثهالي", "confirm"),
+        ("ما تبعثهاليش", "unclear"),
         ("chkoun enti ?", "unclear"),
         ("", "unclear"),
     ],

@@ -95,9 +95,24 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   return data as T;
 }
 
+export type Intent = 'confirm' | 'cancel' | 'change_address' | 'unclear';
+
+export interface Trial {
+  text: string;
+  detected: Intent;
+  expected: Intent;
+}
+
+export interface TrialSummary {
+  total: number;
+  correct: number;
+  wrongActions: number;
+  errors: (Trial & { id: string })[];
+}
+
 export interface SimulationResult {
   text: string;
-  intent: 'confirm' | 'cancel' | 'change_address' | 'unclear';
+  intent: Intent;
   confidence: number;
   status: OrderStatus;
 }
@@ -117,6 +132,7 @@ export const api = {
   simulateText: (id: string, text: string) =>
     request<SimulationResult>(`/orders/${id}/simulate/text`, { method: 'POST', body: JSON.stringify({ text }) }),
   simulateVoice: uploadVoice,
+  addTrial: (trial: Trial) => request<TrialSummary>('/trials', { method: 'POST', body: JSON.stringify(trial) }),
   orders: () => request<Order[]>('/orders'),
   stats: () => request<Stats>('/orders/stats'),
   create: (order: NewOrder) =>

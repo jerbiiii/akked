@@ -32,7 +32,7 @@ ADDRESS_LATIN = {"adresse", "adress", "address", "l'adresse", "nbaddel", "baddel
 # Mots en écriture arabe (sans voyelles courtes)
 CONFIRM_AR = {"ايوه", "ايوا", "باهي", "بهي", "نعم", "اكيد", "ناكد", "ناكدها", "اكد", "مريقل", "واخا", "اوكي", "اوكيه", "مزيان", "موافق", "تمام", "وي"}
 # إيه / إييه, puis كونفيرمي et ses variantes (« nconfirmi » écrit par Whisper)
-CONFIRM_AR_PATTERN = re.compile(r"اي+ه?|ا?ناكد(ها|و)?|ن?كو?نفي?رمي?(ها)?")
+CONFIRM_AR_PATTERN = re.compile(r"اي+ه?|ا?ناكد(ها|و)?|ن?كو?نفي?رمي?(ها)?|ا?بعث(ي?ها|ي?هو|و)?لي")
 CANCEL_AR = {"لا", "لالا", "نبطل", "نبطلها", "بطل", "بطلها", "ابطل", "نلغي", "نلغيها", "الغي", "الغيها", "نون"}
 # ما نحبش / مانحبهاش, انبطل
 CANCEL_AR_PATTERN = re.compile(r"(ما)?نحب(ها|و)?ش|ا?نبطل(ها|و)?")

@@ -8,6 +8,7 @@ const { NestFactory } = require('@nestjs/core');
 const { AppModule } = require('../dist/app.module');
 const { ConfirmationService } = require('../dist/confirmation/confirmation.service');
 const { OrdersService } = require('../dist/orders/orders.service');
+const { PrismaService } = require('../dist/prisma.service');
 const { TwilioService } = require('../dist/integrations/twilio.service');
 
 const PASSWORD = 'mot-de-passe-de-test';
@@ -16,7 +17,12 @@ const deleted = [];
 const ordersPrisma = {
   order: { deleteMany: async (q) => { deleted.push(q); return { count: q.where.id === 'existe' ? 1 : 0 }; } },
 };
+const trials = [];
+const trialsPrisma = {
+  voiceTrial: { create: async ({ data }) => trials.unshift({ id: String(trials.length), ...data }), findMany: async () => trials },
+};
 const fakes = new Map([
+  [PrismaService, trialsPrisma],
   [OrdersService, Object.assign(new OrdersService(ordersPrisma, {}), { list: () => [], stats: () => ({ total: 0 }) })],
   [ConfirmationService, { applyIntent: (...a) => calls.push(a), handleIncomingWhatsapp: (m) => calls.push(m) }],
 ]);
@@ -27,7 +33,7 @@ before(async () => {
   Object.assign(process.env, { DASHBOARD_PASSWORD: PASSWORD, PUBLIC_URL, TWILIO_AUTH_TOKEN: 'twilio-test', WA_APP_SECRET: 'wa-test' });
   const controllers = Reflect.getMetadata('controllers', AppModule);
   const providers = Reflect.getMetadata('providers', AppModule)
-    .filter((p) => !['PrismaService', 'QueueService'].includes(p.name))
+    .filter((p) => p.name !== 'QueueService')
     .map((p) => (fakes.has(p) ? { provide: p, useValue: fakes.get(p) } : p));
   class TestModule {}
   Module({ controllers, providers })(TestModule);
@@ -65,6 +71,26 @@ test('suppression : refusée sans jeton, 204 avec, 404 si la commande est absent
   assert.equal((await del('existe', token)).status, 204);
   assert.deepEqual(deleted, [{ where: { id: 'existe' } }]);
   assert.equal((await del('absente', token)).status, 404);
+});
+
+test('mesure vocale : protégée, validée, résumé exact', async () => {
+  const { token } = await (await login(PASSWORD)).json();
+  const post = (body, t) =>
+    fetch(`${base}/trials`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...(t && { Authorization: `Bearer ${t}` }) },
+      body: JSON.stringify(body),
+    });
+  assert.equal((await get('/trials')).status, 401);
+  assert.equal((await post({ text: 'a', detected: 'confirm', expected: 'confirm' })).status, 401);
+  assert.equal((await post({ text: 'a', detected: 'confirm', expected: 'autre' }, token)).status, 400);
+  assert.equal(trials.length, 0);
+  await post({ text: 'a', detected: 'confirm', expected: 'confirm' }, token);
+  await post({ text: '', detected: 'unclear', expected: 'cancel' }, token);
+  const summary = await (await post({ text: 'c', detected: 'confirm', expected: 'cancel' }, token)).json();
+  assert.deepEqual([summary.total, summary.correct, summary.wrongActions], [3, 1, 1]);
+  assert.deepEqual(summary.errors.map((e) => e.text), ['c', '']);
+  assert.deepEqual(await (await get('/trials', token)).json(), summary);
 });
 
 test('commande supprimée : relance, appel et bouton ignorés, autres erreurs conservées', async () => {
