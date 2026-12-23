@@ -44,13 +44,17 @@ Seule clé nécessaire pour la voix : `GROQ_API_KEY` (gratuite). Le texte marche
 | `WEB_ORIGIN` sur Render = `https://akked-gamma.vercel.app,http://localhost:3000` | ✅ CORS vérifié |
 | Test par l'interface : commande « Amira » créée, réponse « le, nbattelha » → Annulée (95 %), 15 DT économisés | ✅ |
 | Réponse à la voix (micro) | ⏳ à tester par l'équipe (le micro ne peut pas être utilisé par Claude) |
-| Ping cron-job.org toutes les 10 min vers `/health` | ✅ tâche « Akked API - garder eveille » (`*/10 * * * *`, fuseau Africa/Tunis) |
+| Ping cron-job.org toutes les 10 min vers `/health` | ⚠ tâche « Akked API - garder eveille » (`*/10 * * * *`), corrigée le 23/12, à surveiller |
 | WhatsApp et Twilio réels | ⏳ plus tard : clés Meta/Twilio à saisir dans Render → Environment |
+
+### Panne du ping (constatée le 23/12/2026)
+- La tâche était désactivée. Dernière exécution : vendredi 18/12 à 0 h 10, « Failed (output too large) ». `/health` ne renvoie que 49 octets : cron-job.org a donc reçu une autre page, sans doute de Render (cause exacte non confirmée, les journaux de cette date ne sont plus disponibles).
+- Correction : tâche réactivée, méthode `HEAD` (réponse sans contenu), réponses enregistrées dans l'historique pour diagnostiquer un nouvel échec.
 
 ## 6 bis. WhatsApp Cloud API (en cours, 16/12/2026)
 | Étape | État |
 |---|---|
-| Compte développeur Meta | ✅ créé |
+| Compte développeur Meta | ⛔ créé, mais Meta demande une confirmation par SMS (23/12) |
 | App Meta « Akked », cas d'usage WhatsApp | ⏳ formulaire rempli jusqu'à l'étape « Business » |
 | Portefeuille Business « Akked » | ⛔ Meta demande de **réessayer dans 1 heure** (limite pour les comptes récents) |
 | Numéro de test + 5 destinataires | ⏳ |
@@ -68,7 +72,7 @@ Seule clé nécessaire pour la voix : `GROQ_API_KEY` (gratuite). Le texte marche
 
 ## 7. Le MVP en ligne
 - **Tableau de bord :** <https://akked-gamma.vercel.app>
-- **API :** <https://akked-api.onrender.com>, gardée éveillée par cron-job.org (ping toutes les 10 min ≈ 730 h/mois, sous les 750 h gratuites de Render)
+- **API :** <https://akked-api.onrender.com>. Ping cron-job.org toutes les 10 min (≈ 730 h/mois, sous les 750 h gratuites). Si le ping s'arrête, elle s'endort et la 1re requête prend ~1 min : ouvrir le tableau de bord 2 min avant une démo
 - **Démo :** créer une commande (décocher « Envoyer le WhatsApp »), cliquer 🧪 Simuler, répondre comme le client.
 - Les 2 commandes de test (« Test Démo », « Amira ») sont dans la base : à garder ou supprimer depuis Supabase → Table Editor → `Order`.
 
