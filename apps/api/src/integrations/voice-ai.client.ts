@@ -50,7 +50,11 @@ export class VoiceAiClient {
 
   async understand(audio: Buffer, fileName: string, mimeType: string): Promise<Understanding> {
     if (this.remoteUrl) return this.postAudio<Understanding>('/understand', audio, fileName, mimeType);
-    return this.interpret(await this.groqTranscribe(audio, fileName, mimeType, ANSWER_HINT));
+    const result = await this.interpret(await this.groqTranscribe(audio, fileName, mimeType, ANSWER_HINT));
+    // Une voix mal transcrite peut tromper l'IA : sans mot-clé reconnu, on redemande au client
+    // au lieu d'expédier ou d'annuler un vrai colis.
+    const guessed = result.confidence === LLM_CONFIDENCE && result.intent !== 'change_address';
+    return guessed ? { ...result, intent: 'unclear', confidence: 0 } : result;
   }
 
   async transcribe(audio: Buffer, fileName: string, mimeType: string): Promise<string> {

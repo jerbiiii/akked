@@ -29,6 +29,8 @@ const ADDRESS_LATIN = new Set(['adresse', 'adress', 'address', "l'adresse", 'nba
 const CONFIRM_AR = new Set(['ايوه', 'ايوا', 'باهي', 'بهي', 'نعم', 'اكيد', 'ناكد', 'ناكدها', 'اكد', 'مريقل', 'واخا', 'اوكي', 'اوكيه', 'مزيان', 'موافق', 'تمام', 'وي']);
 /** إيه / إييه, puis كونفيرمي et ses variantes (« nconfirmi » écrit par Whisper). */
 const CONFIRM_AR_PATTERN = /^(اي+ه?|ا?ناكد(ها|و)?|ن?كو?نفي?رمي?(ها)?|ا?بعث(ي?ها|ي?هو|و)?لي)$/;
+/** « nconfirmi » coupé en deux par Whisper : « كون فرمي ». */
+const SPLIT_CONFIRMI_PATTERN = /^ن?كو?نفي?رمي?(ها)?$/;
 const CANCEL_AR = new Set(['لا', 'لالا', 'نبطل', 'نبطلها', 'بطل', 'بطلها', 'ابطل', 'نلغي', 'نلغيها', 'الغي', 'الغيها', 'نون']);
 /** ما نحبش / مانحبهاش, انبطل */
 const CANCEL_AR_PATTERN = /^((ما)?نحب(ها|و)?ش|ا?نبطل(ها|و)?)$/;
@@ -36,6 +38,9 @@ const ADDRESS_AR = new Set(['عنوان', 'العنوان', 'عنواني', 'ن�
 const ADDRESS_AR_PATTERN = /^ا?نبدل(ها|و)?$/;
 /** « mouch behi » ne doit jamais confirmer : dans le doute, on redemande. */
 const NEGATION = new Set(['mouch', 'moch', 'mech', 'manich', 'موش', 'مش', 'مانيش']);
+
+/** « ما نكونفيرمي(ش) » : Whisper peut perdre le « ch » final, donc « ma » bloque la confirmation. */
+const MA = new Set(['ما', 'ma']);
 
 const ARABIC_DIACRITICS = /[ً-ْٰـ]/g;
 
@@ -66,13 +71,15 @@ export function detectIntent(text: string): IntentResult {
   const matching = (pattern: RegExp) => [...set].filter((t) => pattern.test(t)).length;
   const wantsAddress =
     countIn(set, ADDRESS_LATIN, ADDRESS_AR) + matching(ADDRESS_AR_PATTERN) > 0 || joined.includes('adress');
-  const confirmHits = countIn(set, CONFIRM_LATIN, CONFIRM_AR) + matching(CONFIRM_AR_PATTERN);
+  const splitConfirmi = tokens.slice(1).filter((t, i) => SPLIT_CONFIRMI_PATTERN.test(tokens[i] + t)).length;
+  const confirmHits = countIn(set, CONFIRM_LATIN, CONFIRM_AR) + matching(CONFIRM_AR_PATTERN) + splitConfirmi;
   let cancelHits = countIn(set, CANCEL_LATIN, CANCEL_AR) + matching(CANCEL_AR_PATTERN);
   if (shortAnswer) cancelHits += countIn(set, WEAK_CANCEL_LATIN);
 
   // Le changement d'adresse prime : « ey ama nbaddel l'adresse »
   if (wantsAddress) return { intent: 'change_address', confidence: 0.85 };
   if (countIn(set, NEGATION) > 0) return { intent: 'unclear', confidence: 0.3 };
+  if (confirmHits && !cancelHits && countIn(set, MA) > 0) return { intent: 'unclear', confidence: 0.3 };
   if (confirmHits && !cancelHits) return { intent: 'confirm', confidence: shortAnswer ? 0.95 : 0.8 };
   if (cancelHits && !confirmHits) return { intent: 'cancel', confidence: shortAnswer ? 0.95 : 0.8 };
   return { intent: 'unclear', confidence: confirmHits || cancelHits ? 0.3 : 0 };

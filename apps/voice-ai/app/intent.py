@@ -33,6 +33,8 @@ ADDRESS_LATIN = {"adresse", "adress", "address", "l'adresse", "nbaddel", "baddel
 CONFIRM_AR = {"ايوه", "ايوا", "باهي", "بهي", "نعم", "اكيد", "ناكد", "ناكدها", "اكد", "مريقل", "واخا", "اوكي", "اوكيه", "مزيان", "موافق", "تمام", "وي"}
 # إيه / إييه, puis كونفيرمي et ses variantes (« nconfirmi » écrit par Whisper)
 CONFIRM_AR_PATTERN = re.compile(r"اي+ه?|ا?ناكد(ها|و)?|ن?كو?نفي?رمي?(ها)?|ا?بعث(ي?ها|ي?هو|و)?لي")
+# « nconfirmi » coupé en deux par Whisper : « كون فرمي »
+SPLIT_CONFIRMI_PATTERN = re.compile(r"ن?كو?نفي?رمي?(ها)?")
 CANCEL_AR = {"لا", "لالا", "نبطل", "نبطلها", "بطل", "بطلها", "ابطل", "نلغي", "نلغيها", "الغي", "الغيها", "نون"}
 # ما نحبش / مانحبهاش, انبطل
 CANCEL_AR_PATTERN = re.compile(r"(ما)?نحب(ها|و)?ش|ا?نبطل(ها|و)?")
@@ -40,6 +42,8 @@ ADDRESS_AR = {"عنوان", "العنوان", "عنواني", "نبدل", "نب�
 ADDRESS_AR_PATTERN = re.compile(r"ا?نبدل(ها|و)?")
 # « mouch behi » ne doit jamais confirmer : dans le doute, on redemande
 NEGATION = {"mouch", "moch", "mech", "manich", "موش", "مش", "مانيش"}
+# « ما نكونفيرمي(ش) » : Whisper peut perdre le « ch » final, donc « ma » bloque la confirmation
+MA = {"ما", "ma"}
 
 ARABIC_DIACRITICS = re.compile(r"[ً-ْٰـ]")  # voyelles courtes + tatweel
 
@@ -74,6 +78,7 @@ def detect_intent(text: str) -> IntentResult:
     confirm_hits = len(token_set & (CONFIRM_LATIN | CONFIRM_AR))
     cancel_hits = len(token_set & (CANCEL_LATIN | CANCEL_AR))
     confirm_hits += sum(1 for t in token_set if CONFIRM_AR_PATTERN.fullmatch(t))
+    confirm_hits += sum(1 for a, b in zip(tokens, tokens[1:]) if SPLIT_CONFIRMI_PATTERN.fullmatch(a + b))
     cancel_hits += sum(1 for t in token_set if CANCEL_AR_PATTERN.fullmatch(t))
     if short_answer:
         cancel_hits += len(token_set & WEAK_CANCEL_LATIN)
@@ -82,6 +87,8 @@ def detect_intent(text: str) -> IntentResult:
     if wants_address:
         return IntentResult("change_address", 0.85)
     if token_set & NEGATION:
+        return IntentResult("unclear", 0.3)
+    if confirm_hits and not cancel_hits and token_set & MA:
         return IntentResult("unclear", 0.3)
     if confirm_hits and not cancel_hits:
         return IntentResult("confirm", 0.95 if short_answer else 0.8)

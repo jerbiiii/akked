@@ -44,6 +44,10 @@ const CASES = [
   ['انبدل', 'change_address'],
   ['ابعثهالي', 'confirm'],
   ['ما تبعثهاليش', 'unclear'],
+  // Vraie note vocale « ey, nconfirmi » du 24/12, annulée à tort par l'IA
+  ['نهيّن، كون فرمي.', 'confirm'],
+  ['ما كون فرمي', 'unclear'],
+  ['ما نكونفيرمي', 'unclear'],
 ];
 for (const [text, expected] of CASES) {
   test(`« ${text} » → ${expected}`, () => assert.equal(detectIntent(text).intent, expected));
@@ -94,6 +98,13 @@ test('IA consultée seulement si aucun mot-clé n’est trouvé', () =>
     assert.deepEqual(await client.classify('بدا نرن وين'), { text: 'بدا نرن وين', intent: 'change_address', confidence: 0.7 });
     assert.equal(calls.length, 1);
   }));
+
+test('voix sans mot-clé : l’IA seule ne confirme ni n’annule jamais', async () => {
+  const stt = { text: 'بدا نرن وين' };
+  for (const [guess, expected] of [['confirm', 'unclear'], ['cancel', 'unclear'], ['change_address', 'change_address']])
+    await withGroq({ stt, llm: JSON.stringify({ intent: guess }) }, async (client) =>
+      assert.equal((await client.understand(...audio)).intent, expected));
+});
 
 test('IA en panne, limitée ou réponse invalide : « pas compris », jamais d’erreur', async () => {
   for (const llm of [429, 500, new Error('réseau'), 'pas du json', '{"intent":"autre"}', '{}'])
