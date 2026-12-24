@@ -70,7 +70,7 @@ Seule clé nécessaire pour la voix : `GROQ_API_KEY` (gratuite). Le texte marche
 | Webhook `https://akked-api.onrender.com/webhooks/whatsapp`, champ `messages` | ✅ validé et abonné à `messages` le 24/12 ; message d'essai envoyé par Meta (bouton « Test ») |
 | Publication de l'app Meta | ✅ publiée le 24/12, avec la page de confidentialité https://akked-gamma.vercel.app/confidentialite (contact : adresse Gmail de l'équipe) |
 | Destinataire de test | ✅ enregistré le 24/12 ; message d'exemple de Meta envoyé, livré et lu |
-| Vraie réponse d'un téléphone | ❌ reçue par Meta à 16:21 mais pas transmise à l'API ; cause probable : compte WhatsApp non abonné à l'app. À vérifier et corriger avec `scripts/abonnement-whatsapp.ps1` |
+| Vraie réponse d'un téléphone | ⏳ premier essai perdu : le compte WhatsApp n'était pas abonné à l'app. Corrigé le 24/12 avec `scripts/abonnement-whatsapp.ps1` (à relancer pour tout nouveau compte WhatsApp) ; réponse à retester |
 | Test d'un vrai envoi | ⏳ |
 
 **À savoir pour les modèles :**
