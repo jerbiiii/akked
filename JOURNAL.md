@@ -68,7 +68,7 @@ Seule clé nécessaire pour la voix : `GROQ_API_KEY` (gratuite). Le texte marche
 | Modèles `akked_confirmation` et `akked_relance` (Utilité, `fr`, 4 variables, 3 boutons, validité 12 h) | ⏳ envoyés le 23/12, « In review » le 24/12 |
 | Clés dans Render : `WA_PHONE_NUMBER_ID`, `WA_ACCESS_TOKEN`, `WA_VERIFY_TOKEN`, `WA_APP_SECRET` | ✅ saisies le 24/12, API redémarrée (jeton d'accès **temporaire**, à remplacer) |
 | Webhook `https://akked-api.onrender.com/webhooks/whatsapp`, champ `messages` | ✅ validé et abonné à `messages` le 24/12 ; message d'essai envoyé par Meta (bouton « Test ») |
-| Publication de l'app Meta | ⏳ obligatoire pour recevoir les vraies réponses ; page `/confidentialite` écrite, à relire par l'équipe avant mise en ligne |
+| Publication de l'app Meta | ✅ publiée le 24/12, avec la page de confidentialité https://akked-gamma.vercel.app/confidentialite (contact : adresse Gmail de l'équipe) |
 | Test d'un vrai envoi | ⏳ |
 
 **À savoir pour les modèles :**
