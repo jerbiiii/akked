@@ -72,8 +72,8 @@ Seule clé nécessaire pour la voix : `GROQ_API_KEY` (gratuite). Le texte marche
 | Destinataire de test | ✅ enregistré le 24/12 ; message d'exemple de Meta envoyé, livré et lu |
 | Vraie réponse d'un téléphone | ✅ testée le 24/12 à 16:29 : « Ey » envoyé depuis WhatsApp → commande confirmée automatiquement. Le premier essai avait échoué car le compte WhatsApp n'était pas abonné à l'app ; corrigé avec `scripts/abonnement-whatsapp.ps1` (à relancer pour tout nouveau compte WhatsApp) |
 | Premier message envoyé par Akked | ⏳ attend la validation du modèle par Meta (erreur `#132001` d'ici là) ; le jeton de Render est accepté |
-| Vraie note vocale (24/12, 16:38) | ❌ « ey, nconfirmi » écrit « نهيّن، كون فرمي » par Whisper, puis l'IA a **annulé** la commande. Corrigé : ce mot coupé est reconnu, « ma » bloque la confirmation, et l'IA seule ne peut plus confirmer ni annuler à partir d'une voix (Akked redemande). À retester |
-| Jeton durable (`akked-api`) | ❌ erreur `#10` : aucun accès attribué à l'utilisateur système. Lui attribuer l'app Akked et le compte « Test Messaging Account » |
+| Vraie note vocale (24/12) | ✅ 16:45 : note vocale comprise, commande confirmée. À 16:38, un premier essai « ey, nconfirmi » (écrit « نهيّن، كون فرمي » par Whisper) avait été **annulé** par l'IA. Corrigé : ce mot coupé est reconnu, « ma » bloque la confirmation, et l'IA seule ne peut plus confirmer ni annuler à partir d'une voix (Akked redemande) |
+| Jeton durable (`akked-api`) | ❌ erreur `#10` : Akked reçoit mais ne peut pas répondre. L'accès a été donné à « Test WhatsApp Account », alors qu'il faut aussi « Test Messaging Account » (`4200245046934791`, catégorie **Messaging accounts**) |
 | Test d'un vrai envoi | ⏳ |
 
 **À savoir pour les modèles :**
