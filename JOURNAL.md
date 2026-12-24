@@ -66,14 +66,14 @@ Seule clé nécessaire pour la voix : `GROQ_API_KEY` (gratuite). Le texte marche
 | Numéro de test **+1 555 648 9873** (Phone Number ID `1436211519585370`) | ✅ compte rétabli le 24/12 |
 | Destinataires (5 maximum, chacun validé par un code) | ⏳ à ajouter par l'équipe |
 | Modèles `akked_confirmation` et `akked_relance` (Utilité, `fr`, 4 variables, 3 boutons, validité 12 h) | ⏳ envoyés le 23/12, « In review » le 24/12 |
-| Clés dans Render : `WA_PHONE_NUMBER_ID`, `WA_ACCESS_TOKEN`, `WA_VERIFY_TOKEN`, `WA_APP_SECRET` | ✅ saisies le 24/12, API redémarrée (jeton d'accès remplacé le 24/12 par celui d'un utilisateur système Meta ; à confirmer par un envoi réel) |
+| Clés dans Render : `WA_PHONE_NUMBER_ID`, `WA_ACCESS_TOKEN`, `WA_VERIFY_TOKEN`, `WA_APP_SECRET` | ✅ saisies le 24/12, API redémarrée (jeton d'accès remplacé le 24/12 par celui d'un utilisateur système Meta, vérifié par un envoi réel) |
 | Webhook `https://akked-api.onrender.com/webhooks/whatsapp`, champ `messages` | ✅ validé et abonné à `messages` le 24/12 ; message d'essai envoyé par Meta (bouton « Test ») |
 | Publication de l'app Meta | ✅ publiée le 24/12, avec la page de confidentialité https://akked-gamma.vercel.app/confidentialite (contact : adresse Gmail de l'équipe) |
 | Destinataire de test | ✅ enregistré le 24/12 ; message d'exemple de Meta envoyé, livré et lu |
 | Vraie réponse d'un téléphone | ✅ testée le 24/12 à 16:29 : « Ey » envoyé depuis WhatsApp → commande confirmée automatiquement. Le premier essai avait échoué car le compte WhatsApp n'était pas abonné à l'app ; corrigé avec `scripts/abonnement-whatsapp.ps1` (à relancer pour tout nouveau compte WhatsApp) |
 | Premier message envoyé par Akked | ⏳ attend la validation du modèle par Meta (erreur `#132001` d'ici là) ; le jeton de Render est accepté |
 | Vraie note vocale (24/12) | ✅ 16:45 : note vocale comprise, commande confirmée. À 16:38, un premier essai « ey, nconfirmi » (écrit « نهيّن، كون فرمي » par Whisper) avait été **annulé** par l'IA. Corrigé : ce mot coupé est reconnu, « ma » bloque la confirmation, et l'IA seule ne peut plus confirmer ni annuler à partir d'une voix (Akked redemande) |
-| Jeton durable (`akked-api`) | ❌ erreur `#10` : Akked reçoit mais ne peut pas répondre. L'accès a été donné à « Test WhatsApp Account », alors qu'il faut aussi « Test Messaging Account » (`4200245046934791`, catégorie **Messaging accounts**) |
+| Jeton durable (`akked-api`) | ✅ vérifié le 24/12 à 16:48 : « Ey » reçu, commande confirmée, réponse envoyée et lue en 3 s. Accès nécessaires : app Akked, Test WhatsApp Account **et** Test Messaging Account (sinon erreur `#10`) |
 | Test d'un vrai envoi | ⏳ |
 
 **À savoir pour les modèles :**
