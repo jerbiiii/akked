@@ -44,15 +44,17 @@ Seule clé nécessaire pour la voix : `GROQ_API_KEY` (gratuite). Le texte marche
 | `WEB_ORIGIN` sur Render = `https://akked-gamma.vercel.app,http://localhost:3000` | ✅ CORS vérifié |
 | Test par l'interface : commande « Amira » créée, réponse « le, nbattelha » → Annulée (95 %), 15 DT économisés | ✅ |
 | Réponse à la voix (micro) | ⏳ à tester par l'équipe (le micro ne peut pas être utilisé par Claude) |
-| Ping cron-job.org toutes les 10 min vers `/health` | ⚠ tâche « Akked API - garder eveille » (`*/10 * * * *`), corrigée le 23/12, à surveiller |
+| Ping cron-job.org toutes les 10 min vers `/health` | ⚠ tâche « Akked API - garder eveille » (`*/10 * * * *`), corrigée le 23/12 ; exécutions du 24/12 consultées toutes réussies |
 | WhatsApp et Twilio réels | ⏳ plus tard : clés Meta/Twilio à saisir dans Render → Environment |
 
 ### Panne du ping (constatée le 23/12/2026)
 - La tâche était désactivée. Dernière exécution : vendredi 18/12 à 0 h 10, « Failed (output too large) ». `/health` ne renvoie que 49 octets : cron-job.org a donc reçu une autre page, sans doute de Render (cause exacte non confirmée, les journaux de cette date ne sont plus disponibles).
 - Correction : tâche réactivée, méthode `HEAD` (réponse sans contenu), réponses enregistrées dans l'historique pour diagnostiquer un nouvel échec.
 
-## 6 bis. WhatsApp Cloud API (⛔ bloqué par Meta le 23/12/2026)
-> **Compte WhatsApp désactivé par Meta le 23/12/2026**, quelques minutes après l'envoi des deux modèles. Motif affiché : non-respect de la politique commerciale de WhatsApp, **sans règle précise** ; durée affichée : permanente. Cause réelle inconnue. Aucun message n'avait été envoyé.
+## 6 bis. WhatsApp Cloud API (✅ rétabli par Meta, constaté le 24/12/2026)
+> **Le 24/12/2026, le compte est de nouveau actif** : Business Support Home affiche « No account issues ». Modèles toujours « In review ». Rien d'autre n'est configuré : reste destinataires, clés Render, webhook, test d'envoi.
+>
+> Historique du blocage : **compte WhatsApp désactivé par Meta le 23/12/2026**, quelques minutes après l'envoi des deux modèles. Motif affiché : non-respect de la politique commerciale de WhatsApp, **sans règle précise** ; durée affichée : permanente. Cause réelle inconnue. Aucun message n'avait été envoyé.
 > Recours : demande de révision envoyée au support Meta le 23/12/2026 à 22 h 19, dossier `29602970846022902` : <https://business.facebook.com/direct-support/case-detail/29602970846022902/?business_id=4257458051052825>. Type choisi : « Appeal API Onboarding Decision » ; « Appeal Business Ban Decision » exige un numéro actif, que le formulaire ne propose pas pour un compte désactivé. Réponse attendue. Ne pas créer un autre compte pour contourner le blocage pendant la révision.
 > En attendant : la démo passe par 🧪 Simuler, qui n'a pas besoin de WhatsApp.
 
@@ -61,9 +63,9 @@ Seule clé nécessaire pour la voix : `GROQ_API_KEY` (gratuite). Le texte marche
 | Compte développeur Meta | ✅ débloqué le 23/12 |
 | App Meta « Akked » (ID `1809770216745251`), portefeuille « Akked » | ✅ créés ; portefeuille non vérifié |
 | Conditions WhatsApp Business / Cloud API | ✅ acceptées par l'équipe |
-| Numéro de test **+1 555 648 9873** (Phone Number ID `1436211519585370`) | ⛔ inutilisable tant que le compte est désactivé |
+| Numéro de test **+1 555 648 9873** (Phone Number ID `1436211519585370`) | ✅ compte rétabli le 24/12 |
 | Destinataires (5 maximum, chacun validé par un code) | ⏳ à ajouter par l'équipe |
-| Modèles `akked_confirmation` et `akked_relance` (Utilité, `fr`, 4 variables, 3 boutons, validité 12 h) | ⏳ envoyés le 23/12, « In review » au moment du blocage |
+| Modèles `akked_confirmation` et `akked_relance` (Utilité, `fr`, 4 variables, 3 boutons, validité 12 h) | ⏳ envoyés le 23/12, « In review » le 24/12 |
 | Clés dans Render : `WA_PHONE_NUMBER_ID`, `WA_ACCESS_TOKEN`, `WA_VERIFY_TOKEN`, `WA_APP_SECRET` | ⏳ à saisir par l'équipe |
 | Webhook `https://akked-api.onrender.com/webhooks/whatsapp`, champ `messages` | ⏳ après les clés (Meta vérifie `WA_VERIFY_TOKEN` auprès de l'API) |
 | Test d'un vrai envoi | ⏳ |
@@ -114,6 +116,11 @@ Outil de vente dans le tableau de bord (« 💸 Calculateur de pertes », repli�
 - **Honnêteté** : les 30 % sont une hypothèse, pas une mesure ; à remplacer par le résultat des essais. Si Akked coûte plus qu'il ne rapporte (petit volume), l'écran le dit.
 - **Rien n'est enregistré** : les chiffres du vendeur restent dans le navigateur.
 - **Tests** : `npm test -w apps/web` (5 tests).
+
+## 6 septies. Kit de vente (24/12/2026)
+- [`KIT_VENTE.md`](KIT_VENTE.md) : profils à viser, messages de contact (français et derja, **derja à relire par l'équipe**), questionnaire, démo de 5 minutes sans WhatsApp, objections, engagements à demander.
+- [`modeles/suivi_vendeurs.csv`](modeles/suivi_vendeurs.csv) : modèle de suivi vide. La version remplie ne va jamais sur GitHub.
+- Tableau de bord sur téléphone : le tableau des commandes défile dans sa carte, la page ne déborde plus.
 
 ## 7. Le MVP en ligne
 - **Tableau de bord :** <https://akked-gamma.vercel.app>

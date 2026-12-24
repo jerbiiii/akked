@@ -279,3 +279,9 @@ main.login {
 .calculator .gain {
   color: var(--good);
 }
+
+/* Sur téléphone, le tableau défile dans sa carte au lieu d'élargir la page */
+.grid-2 > .card {
+  min-width: 0;
+  overflow-x: auto;
+}
